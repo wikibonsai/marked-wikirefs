@@ -1,12 +1,14 @@
 import type { MarkedExtension } from 'marked';
 import * as wikirefs from 'wikirefs';
 
+import { WIKI } from './const';
+
 
 export function wikilinks(opts: any = {}): MarkedExtension {
   return {
     extensions: [
       {
-        name: 'wikilinks',
+        name: WIKI.LINK,
         level: 'inline',
         start(src: string) {
           const match: RegExpExecArray | null = new RegExp(wikirefs.RGX.WIKI.LINK.source, 'gm').exec(src);
@@ -18,7 +20,7 @@ export function wikilinks(opts: any = {}): MarkedExtension {
             return undefined;
           }
           const token = {
-            type: 'wikilinks',
+            type: WIKI.LINK,
             raw: match[0],
             linktype: match[1] ? match[1].trim() : null,
             filename: match[2],

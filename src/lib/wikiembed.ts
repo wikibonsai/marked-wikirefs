@@ -1,6 +1,8 @@
 import type { MarkedExtension } from 'marked';
 import * as wikirefs from 'wikirefs';
 
+import { WIKI } from './const';
+
 function extname(fname: string): string {
   const idx: number = fname.lastIndexOf('.');
   return idx >= 0 ? fname.slice(idx) : '';
@@ -94,7 +96,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     // only matches at index 0.)
     extensions: [
       {
-        name: 'wikiembed',
+        name: WIKI.EMBED,
         level: 'inline',
         start(src: string) {
           return src.indexOf('![[');
@@ -105,7 +107,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
             return undefined;
           }
           return {
-            type: 'wikiembed',
+            type: WIKI.EMBED,
             raw: match[0],
             filename: match[1],
             header: match[2],
@@ -125,7 +127,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
       // STANDALONE embed collapses to just the block); punctuation-only runs get their own <p>.
       paragraph(this: any, token: any): string {
         const toks: any[] = token.tokens || [];
-        if (!toks.some((t: any) => t.type === 'wikiembed')) {
+        if (!toks.some((t: any) => t.type === WIKI.EMBED)) {
           return `<p>${this.parser.parseInline(toks)}</p>\n`;
         }
         let out: string = '';
@@ -138,7 +140,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
           }
         };
         for (const t of toks) {
-          if (t.type === 'wikiembed') {
+          if (t.type === WIKI.EMBED) {
             flush();
             out += renderEmbedBlock(t.filename, t.header, t.label);
           } else {
