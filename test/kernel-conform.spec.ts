@@ -8,7 +8,7 @@ import { WIKI } from '../src/lib/const';
 // conformance guard: marked-wikirefs keeps its own vocab consts + asserts they align
 // with kernel-contract (a devDep only, never imported from src). don't weaken these.
 
-describe('kernel-contract alignment', () => {
+describe('kernel-contract conformation', () => {
 
   describe('WIKI (construct kinds: marked extension names / token types)', () => {
 
