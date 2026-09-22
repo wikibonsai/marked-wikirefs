@@ -32,13 +32,15 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
 
     // media embed -> <figure class="embed-media"> (+ optional <figcaption> from |label)
     if (wikirefs.isMedia(filename)) {
-      const filenameSlug: string = filename.trim().toLowerCase().replace(/ /g, '-');
+      // note-derived strings land in attributes/text -- escape at the render boundary
+      const filenameSlug: string = wikirefs.escapeHTML(filename.trim().toLowerCase().replace(/ /g, '-'));
       const mediaExt: string = extname(filename).toLowerCase();
       const mime: string = extname(filename).replace('.', '').toLowerCase();
-      const src: string = htmlHref ? ` src="${baseUrl}${htmlHref}"` : '';
+      const url: string = htmlHref ? wikirefs.escapeHTML(baseUrl + htmlHref) : '';
+      const src: string = htmlHref ? ` src="${url}"` : '';
       let media: string;
       if (mediaExt === wikirefs.CONST.EXTS.PDF) {
-        const data: string = htmlHref ? `${baseUrl}${htmlHref}` : '';
+        const data: string = url;
         media = `<object class="${cssNames.embedPDF || 'embed-pdf'}" data="${data}" type="application/pdf">\n`
               + `<a href="${data}">${filenameSlug}</a>\n`
               + `</object>`;
@@ -51,7 +53,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
       } else {
         media = 'media error';
       }
-      const caption: string = (label !== undefined && label.length > 0) ? `<figcaption>${label}</figcaption>\n` : '';
+      const caption: string = (label !== undefined && label.length > 0) ? `<figcaption>${wikirefs.escapeHTML(label)}</figcaption>\n` : '';
       return `<figure class="${cssNames.embedMedia || 'embed-media'}" src="${filenameSlug}" alt="${filenameSlug}">\n`
            + `${media}\n${caption}</figure>\n`;
     }
@@ -61,18 +63,21 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     let html: string = `<article class="${cssNames.embedWrapper || 'embed-wrapper'}">\n`;
     // title
     html += `<div class="${cssNames.embedTitle || 'embed-title'}">\n`;
+    // note-derived href + text -- escape at the render boundary
+    const url: string = htmlHref ? wikirefs.escapeHTML(baseUrl + htmlHref) : '';
+    const text: string = wikirefs.escapeHTML(htmlText);
     if (htmlHref) {
       const css: string[] = [ cssNames.wiki || 'wiki', cssNames.embed || 'embed' ];
       if (doctype) { css.push((cssNames.doctype || 'doctype__') + wikirefs.slugify(doctype)); }
-      html += `<a class="${css.join(' ')}" href="${baseUrl}${htmlHref}" data-href="${baseUrl}${htmlHref}">\n${htmlText}\n</a>\n`;
+      html += `<a class="${css.join(' ')}" href="${url}" data-href="${url}">\n${text}\n</a>\n`;
     } else {
-      html += `<a class="${cssNames.wiki || 'wiki'} ${cssNames.embed || 'embed'} ${cssNames.invalid || 'invalid'}">\n${htmlText}\n</a>\n`;
+      html += `<a class="${cssNames.wiki || 'wiki'} ${cssNames.embed || 'embed'} ${cssNames.invalid || 'invalid'}">\n${text}\n</a>\n`;
     }
     html += '</div>\n';
     // link
     html += `<div class="${cssNames.embedLink || 'embed-link'}">\n`;
     if (htmlHref) {
-      html += `<a class="${cssNames.embedLinkIcon || 'embed-link-icon'}" href="${baseUrl}${htmlHref}" data-href="${baseUrl}${htmlHref}">\n`;
+      html += `<a class="${cssNames.embedLinkIcon || 'embed-link-icon'}" href="${url}" data-href="${url}">\n`;
     } else {
       html += `<a class="${cssNames.embedLinkIcon || 'embed-link-icon'} ${cssNames.invalid || 'invalid'}">\n`;
     }
@@ -81,7 +86,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     html += `<div class="${cssNames.embedContent || 'embed-content'}">\n`;
     // no trailing \n after the placeholder — postprocess fills it with content normalized to
     // exactly one trailing \n, so </div> sits on its own line with no spurious blank.
-    html += `<div id="${placeholderId}" class="embed-placeholder" data-filename="${filename}"${hText !== undefined ? ` data-header="${hText}"` : ''}>Loading content for '${filename}'...</div>`;
+    html += `<div id="${placeholderId}" class="embed-placeholder" data-filename="${wikirefs.escapeHTML(filename)}"${hText !== undefined ? ` data-header="${wikirefs.escapeHTML(hText)}"` : ''}>Loading content for '${wikirefs.escapeHTML(filename)}'...</div>`;
     html += '</div>\n';
     html += '</article>\n';
     embedPlaceholders.set(placeholderId, { filename, hText });

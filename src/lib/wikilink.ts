@@ -47,7 +47,7 @@ export function wikilinks(opts: any = {}): MarkedExtension {
           const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(filename) : '';
           // invalid
           if (!htmlHref) {
-            return `<a class="${cssNames.wiki || 'wiki'} ${cssNames.link || 'link'} ${cssNames.invalid || 'invalid'}">${raw}</a>`;
+            return `<a class="${cssNames.wiki || 'wiki'} ${cssNames.link || 'link'} ${cssNames.invalid || 'invalid'}">${wikirefs.escapeHTML(raw)}</a>`;
           // valid
           } else {
             const cssClassArray: string[] = [];
@@ -74,7 +74,9 @@ export function wikilinks(opts: any = {}): MarkedExtension {
               }
             }
             // create link
-            const html: string = `<a class="${css}" href="${opts.baseUrl || ''}${htmlHref}" data-href="${opts.baseUrl || ''}${htmlHref}">${displayText}</a>`;
+            // note-derived href + text -- escape at the render boundary (wikirefs.escapeHTML)
+            const url: string = wikirefs.escapeHTML((opts.baseUrl || '') + htmlHref);
+            const html: string = `<a class="${css}" href="${url}" data-href="${url}">${wikirefs.escapeHTML(displayText)}</a>`;
             // add metadata
             if (opts.addLink) {
               opts.addLink(linktype || '', filename, header);

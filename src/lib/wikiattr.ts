@@ -35,7 +35,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
       attrboxHtml += '<div class="' + (cssNames.attrItem || 'attr-item') + '">\n';
       // the attrtype's class rides the dt (dt = relation color, dd > a = target
       // color, mirroring the graph) -- see wikirefs-spec
-      attrboxHtml += `<dt class="${(cssNames.reftype || 'reftype__') + wikirefs.slugify(attrType)}">${attrType}</dt>\n`;
+      attrboxHtml += `<dt class="${(cssNames.reftype || 'reftype__') + wikirefs.slugify(attrType)}">${wikirefs.escapeHTML(attrType)}</dt>\n`;
 
       for (const filename of attributeCollection[attrType]) {
         const htmlHref: string | undefined = opts.resolveHtmlHref(filename);
@@ -44,7 +44,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
         // invalid
         if (htmlHref === undefined) {
           const wikitext = filename || 'error';
-          attrboxHtml += `<dd><a class="${cssNames.attr || 'attr'} ${cssNames.wiki || 'wiki'} ${cssNames.invalid || 'invalid'}">${wikirefs.CONST.MARKER.OPEN}${wikitext}${wikirefs.CONST.MARKER.CLOSE}</a></dd>\n`;
+          attrboxHtml += `<dd><a class="${cssNames.attr || 'attr'} ${cssNames.wiki || 'wiki'} ${cssNames.invalid || 'invalid'}">${wikirefs.escapeHTML(wikirefs.CONST.MARKER.OPEN + wikitext + wikirefs.CONST.MARKER.CLOSE)}</a></dd>\n`;
 
         // valid
         } else {
@@ -60,7 +60,9 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
             cssClassArray.push((cssNames.doctype || 'doctype__') + docTypeSlug);
           }
           const css: string = cssClassArray.join(' ');
-          attrboxHtml += `<dd><a class="${css}" href="${opts.baseUrl || ''}${htmlHref}" data-href="${opts.baseUrl || ''}${htmlHref}">${htmlText}</a></dd>\n`;
+          // note-derived href + text -- escape at the render boundary
+          const url: string = wikirefs.escapeHTML((opts.baseUrl || '') + htmlHref);
+          attrboxHtml += `<dd><a class="${css}" href="${url}" data-href="${url}">${wikirefs.escapeHTML(htmlText ?? filename)}</a></dd>\n`;
         }
       }
       attrboxHtml += '</div>\n';
@@ -148,8 +150,8 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
         });
 
         // normalize CRLF -> LF so wikiattr detection (mkdn-list items + the '\n'
-        // splits below) works on files saved with Windows line endings. marked,
-        // unlike markdown-it, doesn't normalize line endings before this hook.
+        // splits below) works on files saved with Windows line endings (marked does
+        // not normalize line endings before this hook).
         markdown = markdown.replace(/\r\n/g, '\n');
 
         // Find all wikiattrs

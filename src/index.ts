@@ -110,6 +110,32 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
     // Add renderer overrides (e.g. wikiembeds' paragraph hoist)
     if (embedsExt.renderer) { extension.renderer = { ...(extension.renderer || {}), ...embedsExt.renderer }; }
   }
+  // marked-core conformance: wikirefs-spec pins CommonMark-shaped passthrough;
+  // marked diverges in three ways -- conform at the renderer seam (extension-owned,
+  // so every consumer of this plugin gets it):
+  //   1. marked passes raw html through UNescaped; the spec pins it escaped-as-text.
+  //   2. marked escapes `'` -> &#39; in plain text; CommonMark leaves `'` alone.
+  //      route through the canonical wikirefs escape, then relax just the quote.
+  //   3. marked keeps a paragraph's trailing spaces/tabs; CommonMark strips them.
+  const embedParagraph: ((this: unknown, token: unknown) => string | false) | undefined =
+    extension.renderer?.paragraph as ((this: unknown, token: unknown) => string | false) | undefined;
+  extension.renderer = {
+    ...(extension.renderer || {}),
+    html(token: any): string {
+      return wikirefs.escapeHTML(token.text);
+    },
+    text(token: any): string | false {
+      if (('tokens' in token && token.tokens) || token.escaped) { return false; } // default path
+      return wikirefs.escapeHTML(token.text).replace(/&#39;/g, '\'');
+    },
+    paragraph(this: any, token: any): string | false {
+      const html: string | false = embedParagraph
+        ? embedParagraph.call(this, token)
+        : `<p>${this.parser.parseInline(token.tokens)}</p>\n`;
+      if (html === false) { return false; }
+      return html.replace(/[ \t]+<\/p>\n$/, '</p>\n');
+    },
+  };
   extension.hooks = {
     async preprocess(markdown: string): Promise<string> {
       let result = markdown;
