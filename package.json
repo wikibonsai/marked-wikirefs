@@ -27,6 +27,7 @@
     "test": "nyc mocha"
   },
   "dependencies": {
+    "@wikibonsai/twine-utils": "^0.0.0",
     "defu": "^6.1.7",
     "marked": "^15.0.4",
     "wikirefs": "^0.0.14"

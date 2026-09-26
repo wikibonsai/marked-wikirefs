@@ -2,6 +2,7 @@ import { defu } from 'defu';
 import { Marked } from 'marked';
 import markedFootnote from 'marked-footnote';
 
+import { getHeaderSection } from '@wikibonsai/twine-utils';
 import * as wikirefs from 'wikirefs';
 import wikirefsExtension from '../src';
 import type { WikiRefsOptions } from '../src/lib/types';
@@ -45,7 +46,7 @@ export function buildMd(extraOpts: Partial<WikiRefsOptions> = {}): MdFn {
       let mkdnContent: string | undefined = fakeFile ? fakeFile.content : undefined;
       // section extraction via header
       if (mkdnContent && hText && hText.trim().length > 0) {
-        const section: string | undefined = wikirefs.getHeaderSection(mkdnContent, hText);
+        const section: string | undefined = getHeaderSection(mkdnContent, hText);
         if (section !== undefined) {
           mkdnContent = section;
         } else {

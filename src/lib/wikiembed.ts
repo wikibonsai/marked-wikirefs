@@ -1,12 +1,8 @@
 import type { MarkedExtension } from 'marked';
+import { escapeHTML, extname, slugify } from '@wikibonsai/twine-utils';
 import * as wikirefs from 'wikirefs';
 
 import { WIKI } from './const';
-
-function extname(fname: string): string {
-  const idx: number = fname.lastIndexOf('.');
-  return idx >= 0 ? fname.slice(idx) : '';
-}
 
 interface EmbedPlaceholder {
   filename: string;
@@ -23,7 +19,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
   // inline (below) and this block is HOISTED out of its paragraph by the paragraph renderer.
   function renderEmbedBlock(filename: string, hText: string | undefined, label: string | undefined): string {
     let htmlHref: string | undefined = opts.resolveHtmlHref ? opts.resolveHtmlHref(filename) : '/' + filename;
-    if (htmlHref && hText) { htmlHref = htmlHref + '#' + wikirefs.slugify(hText); }
+    if (htmlHref && hText) { htmlHref = htmlHref + '#' + slugify(hText); }
     const htmlText: string = (opts.resolveHtmlText && opts.resolveHtmlText(filename)) ? opts.resolveHtmlText(filename) : filename;
     const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(filename) : '';
     const baseUrl: string = opts.baseUrl || '';
@@ -33,10 +29,10 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     // media embed -> <figure class="embed-media"> (+ optional <figcaption> from |label)
     if (wikirefs.isMedia(filename)) {
       // note-derived strings land in attributes/text -- escape at the render boundary
-      const filenameSlug: string = wikirefs.escapeHTML(filename.trim().toLowerCase().replace(/ /g, '-'));
+      const filenameSlug: string = escapeHTML(filename.trim().toLowerCase().replace(/ /g, '-'));
       const mediaExt: string = extname(filename).toLowerCase();
       const mime: string = extname(filename).replace('.', '').toLowerCase();
-      const url: string = htmlHref ? wikirefs.escapeHTML(baseUrl + htmlHref) : '';
+      const url: string = htmlHref ? escapeHTML(baseUrl + htmlHref) : '';
       const src: string = htmlHref ? ` src="${url}"` : '';
       let media: string;
       if (mediaExt === wikirefs.CONST.EXTS.PDF) {
@@ -53,7 +49,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
       } else {
         media = 'media error';
       }
-      const caption: string = (label !== undefined && label.length > 0) ? `<figcaption>${wikirefs.escapeHTML(label)}</figcaption>\n` : '';
+      const caption: string = (label !== undefined && label.length > 0) ? `<figcaption>${escapeHTML(label)}</figcaption>\n` : '';
       return `<figure class="${cssNames.embedMedia || 'embed-media'}" src="${filenameSlug}" alt="${filenameSlug}">\n`
            + `${media}\n${caption}</figure>\n`;
     }
@@ -64,11 +60,11 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     // title
     html += `<div class="${cssNames.embedTitle || 'embed-title'}">\n`;
     // note-derived href + text -- escape at the render boundary
-    const url: string = htmlHref ? wikirefs.escapeHTML(baseUrl + htmlHref) : '';
-    const text: string = wikirefs.escapeHTML(htmlText);
+    const url: string = htmlHref ? escapeHTML(baseUrl + htmlHref) : '';
+    const text: string = escapeHTML(htmlText);
     if (htmlHref) {
       const css: string[] = [ cssNames.wiki || 'wiki', cssNames.embed || 'embed' ];
-      if (doctype) { css.push((cssNames.doctype || 'doctype__') + wikirefs.slugify(doctype)); }
+      if (doctype) { css.push((cssNames.doctype || 'doctype__') + slugify(doctype)); }
       html += `<a class="${css.join(' ')}" href="${url}" data-href="${url}">\n${text}\n</a>\n`;
     } else {
       html += `<a class="${cssNames.wiki || 'wiki'} ${cssNames.embed || 'embed'} ${cssNames.invalid || 'invalid'}">\n${text}\n</a>\n`;
@@ -86,7 +82,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     html += `<div class="${cssNames.embedContent || 'embed-content'}">\n`;
     // no trailing \n after the placeholder — postprocess fills it with content normalized to
     // exactly one trailing \n, so </div> sits on its own line with no spurious blank.
-    html += `<div id="${placeholderId}" class="embed-placeholder" data-filename="${wikirefs.escapeHTML(filename)}"${hText !== undefined ? ` data-header="${wikirefs.escapeHTML(hText)}"` : ''}>Loading content for '${wikirefs.escapeHTML(filename)}'...</div>`;
+    html += `<div id="${placeholderId}" class="embed-placeholder" data-filename="${escapeHTML(filename)}"${hText !== undefined ? ` data-header="${escapeHTML(hText)}"` : ''}>Loading content for '${escapeHTML(filename)}'...</div>`;
     html += '</div>\n';
     html += '</article>\n';
     embedPlaceholders.set(placeholderId, { filename, hText });

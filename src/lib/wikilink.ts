@@ -1,4 +1,5 @@
 import type { MarkedExtension } from 'marked';
+import { escapeHTML, slugify } from '@wikibonsai/twine-utils';
 import * as wikirefs from 'wikirefs';
 
 import { WIKI } from './const';
@@ -40,14 +41,14 @@ export function wikilinks(opts: any = {}): MarkedExtension {
           const cssNames: any = opts.cssNames || {};
           let htmlHref: string | undefined = opts.resolveHtmlHref ? opts.resolveHtmlHref(filename) : '/' + filename;
           if (htmlHref && header && header.length > 0) {
-            const headerSlug: string = wikirefs.slugify(header);
+            const headerSlug: string = slugify(header);
             htmlHref = htmlHref + '#' + headerSlug;
           }
           const htmlText: string | undefined = opts.resolveHtmlText ? opts.resolveHtmlText(filename) : filename;
           const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(filename) : '';
           // invalid
           if (!htmlHref) {
-            return `<a class="${cssNames.wiki || 'wiki'} ${cssNames.link || 'link'} ${cssNames.invalid || 'invalid'}">${wikirefs.escapeHTML(raw)}</a>`;
+            return `<a class="${cssNames.wiki || 'wiki'} ${cssNames.link || 'link'} ${cssNames.invalid || 'invalid'}">${escapeHTML(raw)}</a>`;
           // valid
           } else {
             const cssClassArray: string[] = [];
@@ -56,12 +57,12 @@ export function wikilinks(opts: any = {}): MarkedExtension {
             // linktype
             if (linktype) {
               cssClassArray.push(cssNames.type || 'type');
-              const linkTypeSlug: string = wikirefs.slugify(linktype);
+              const linkTypeSlug: string = slugify(linktype);
               cssClassArray.push((cssNames.reftype || 'reftype__') + linkTypeSlug);
             }
             // doctype
             if (doctype) {
-              const docTypeSlug: string = wikirefs.slugify(doctype);
+              const docTypeSlug: string = slugify(doctype);
               cssClassArray.push((cssNames.doctype || 'doctype__') + docTypeSlug);
             }
             const css: string = cssClassArray.join(' ');
@@ -74,9 +75,9 @@ export function wikilinks(opts: any = {}): MarkedExtension {
               }
             }
             // create link
-            // note-derived href + text -- escape at the render boundary (wikirefs.escapeHTML)
-            const url: string = wikirefs.escapeHTML((opts.baseUrl || '') + htmlHref);
-            const html: string = `<a class="${css}" href="${url}" data-href="${url}">${wikirefs.escapeHTML(displayText)}</a>`;
+            // note-derived href + text -- escape at the render boundary (escapeHTML)
+            const url: string = escapeHTML((opts.baseUrl || '') + htmlHref);
+            const html: string = `<a class="${css}" href="${url}" data-href="${url}">${escapeHTML(displayText)}</a>`;
             // add metadata
             if (opts.addLink) {
               opts.addLink(linktype || '', filename, header);

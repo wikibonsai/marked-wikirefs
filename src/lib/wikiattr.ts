@@ -1,5 +1,6 @@
 import type { MarkedExtension } from 'marked';
 
+import { escapeHTML, slugify } from '@wikibonsai/twine-utils';
 import * as wikirefs from 'wikirefs';
 import type { WikiRefsOptions, AttributeCollection } from './types';
 
@@ -35,7 +36,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
       attrboxHtml += '<div class="' + (cssNames.attrItem || 'attr-item') + '">\n';
       // the attrtype's class rides the dt (dt = relation color, dd > a = target
       // color, mirroring the graph) -- see wikirefs-spec
-      attrboxHtml += `<dt class="${(cssNames.reftype || 'reftype__') + wikirefs.slugify(attrType)}">${wikirefs.escapeHTML(attrType)}</dt>\n`;
+      attrboxHtml += `<dt class="${(cssNames.reftype || 'reftype__') + slugify(attrType)}">${escapeHTML(attrType)}</dt>\n`;
 
       for (const filename of attributeCollection[attrType]) {
         const htmlHref: string | undefined = opts.resolveHtmlHref(filename);
@@ -44,7 +45,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
         // invalid
         if (htmlHref === undefined) {
           const wikitext = filename || 'error';
-          attrboxHtml += `<dd><a class="${cssNames.attr || 'attr'} ${cssNames.wiki || 'wiki'} ${cssNames.invalid || 'invalid'}">${wikirefs.escapeHTML(wikirefs.CONST.MARKER.OPEN + wikitext + wikirefs.CONST.MARKER.CLOSE)}</a></dd>\n`;
+          attrboxHtml += `<dd><a class="${cssNames.attr || 'attr'} ${cssNames.wiki || 'wiki'} ${cssNames.invalid || 'invalid'}">${escapeHTML(wikirefs.CONST.MARKER.OPEN + wikitext + wikirefs.CONST.MARKER.CLOSE)}</a></dd>\n`;
 
         // valid
         } else {
@@ -56,13 +57,13 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
           // NO reftype__ here: the attrtype's class lives on the <dt> above --
           // attr anchors carry structure + doctype only
           if (doctype) {
-            const docTypeSlug = wikirefs.slugify(doctype);
+            const docTypeSlug = slugify(doctype);
             cssClassArray.push((cssNames.doctype || 'doctype__') + docTypeSlug);
           }
           const css: string = cssClassArray.join(' ');
           // note-derived href + text -- escape at the render boundary
-          const url: string = wikirefs.escapeHTML((opts.baseUrl || '') + htmlHref);
-          attrboxHtml += `<dd><a class="${css}" href="${url}" data-href="${url}">${wikirefs.escapeHTML(htmlText ?? filename)}</a></dd>\n`;
+          const url: string = escapeHTML((opts.baseUrl || '') + htmlHref);
+          attrboxHtml += `<dd><a class="${css}" href="${url}" data-href="${url}">${escapeHTML(htmlText ?? filename)}</a></dd>\n`;
         }
       }
       attrboxHtml += '</div>\n';
@@ -218,7 +219,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
             const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(target) : '';
             let css: string = `${attr} ${wiki}`;
             if (doctype) {
-              css += ` ${opts.cssNames?.doctype || 'doctype__'}${wikirefs.slugify(doctype)}`;
+              css += ` ${opts.cssNames?.doctype || 'doctype__'}${slugify(doctype)}`;
             }
             const url: string = (opts.baseUrl || '') + href;
             return `<a class="${css}" href="${url}" data-href="${url}">${text}</a>`;
