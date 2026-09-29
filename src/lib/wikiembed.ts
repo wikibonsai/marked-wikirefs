@@ -1,5 +1,5 @@
 import type { MarkedExtension } from 'marked';
-import { escapeHTML, extname, slugify } from '@wikibonsai/twine-utils';
+import { escapeHTML, extname, slugify, PDF_EXT, AUDIO_EXTS, IMAGE_EXTS, VIDEO_EXTS } from '@wikibonsai/twine-utils';
 import * as wikirefs from 'wikirefs';
 
 import { WIKI } from './const';
@@ -35,16 +35,16 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
       const url: string = htmlHref ? escapeHTML(baseUrl + htmlHref) : '';
       const src: string = htmlHref ? ` src="${url}"` : '';
       let media: string;
-      if (mediaExt === wikirefs.CONST.EXTS.PDF) {
+      if (mediaExt === PDF_EXT) {
         const data: string = url;
         media = `<object class="${cssNames.embedPDF || 'embed-pdf'}" data="${data}" type="application/pdf">\n`
               + `<a href="${data}">${filenameSlug}</a>\n`
               + `</object>`;
-      } else if (wikirefs.CONST.EXTS.AUD.has(mediaExt)) {
+      } else if (AUDIO_EXTS.has(mediaExt)) {
         media = `<audio class="${cssNames.embedAudio || 'embed-audio'}" controls type="audio/${mime}"${src}></audio>`;
-      } else if (wikirefs.CONST.EXTS.IMG.has(mediaExt)) {
+      } else if (IMAGE_EXTS.has(mediaExt)) {
         media = `<img class="${cssNames.embedImage || 'embed-image'}"${src} alt="${filenameSlug}">`;
-      } else if (wikirefs.CONST.EXTS.VID.has(mediaExt)) {
+      } else if (VIDEO_EXTS.has(mediaExt)) {
         media = `<video class="${cssNames.embedVideo || 'embed-video'}" controls type="video/${mime}"${src}></video>`;
       } else {
         media = 'media error';
