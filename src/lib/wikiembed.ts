@@ -1,6 +1,6 @@
 import type { MarkedExtension } from 'marked';
 import { escapeHTML, extname, slugify, PDF_EXT, AUDIO_EXTS, IMAGE_EXTS, VIDEO_EXTS } from '@wikibonsai/twine-utils';
-import * as wikirefs from 'wikirefs';
+import * as wikirefs from '@wikibonsai/wikirefs';
 
 import { WIKI } from './const';
 

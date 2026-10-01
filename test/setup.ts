@@ -3,12 +3,12 @@ import { Marked } from 'marked';
 import markedFootnote from 'marked-footnote';
 
 import { getHeaderSection } from '@wikibonsai/twine-utils';
-import * as wikirefs from 'wikirefs';
+import * as wikirefs from '@wikibonsai/wikirefs';
 import wikirefsExtension from '../src';
 import type { WikiRefsOptions } from '../src/lib/types';
 
-import type { TestFileData } from 'wikirefs-spec';
-import { fileDataMap, makeMockOptsForRenderOnly } from 'wikirefs-spec';
+import type { TestFileData } from '@wikibonsai/wikirefs-spec';
+import { fileDataMap, makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
 
 // shared render-test setup. wikirefs stands alone here — caml is not co-registered

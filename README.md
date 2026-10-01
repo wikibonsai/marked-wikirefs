@@ -21,7 +21,7 @@ $ npm install marked-wikirefs
 
 ```js
 import { marked } from 'marked';
-import * as wikirefs from 'wikirefs';
+import * as wikirefs from '@wikibonsai/wikirefs';
 import wikirefsExtension from 'marked-wikirefs';
 
 const options = {

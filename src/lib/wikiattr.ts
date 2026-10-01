@@ -1,7 +1,7 @@
 import type { MarkedExtension } from 'marked';
 
 import { escapeHTML, slugify } from '@wikibonsai/twine-utils';
-import * as wikirefs from 'wikirefs';
+import * as wikirefs from '@wikibonsai/wikirefs';
 import type { WikiRefsOptions, AttributeCollection } from './types';
 
 

@@ -1,8 +1,8 @@
-import type { WikiRefTestCase } from 'wikirefs-spec';
+import type { WikiRefTestCase } from '@wikibonsai/wikirefs-spec';
 import type { MdFn } from './setup';
 
 import assert from 'node:assert/strict';
-import { wikiRefCases, wikiAttrWithoutCAML } from 'wikirefs-spec';
+import { wikiRefCases, wikiAttrWithoutCAML } from '@wikibonsai/wikirefs-spec';
 import { buildMd } from './setup';
 
 
