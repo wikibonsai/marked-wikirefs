@@ -51,7 +51,7 @@ Require style imports work as well:
 const wikirefs = require('marked-wikirefs');
 
 // if you encounter issues, try:
-const wikirefs = require('markded-wikirefs').default;
+const wikirefs = require('marked-wikirefs').default;
 ```
 
 ## Syntax
