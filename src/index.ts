@@ -1,6 +1,7 @@
 import type { MarkedExtension } from 'marked';
 import { defu } from 'defu';
-import { escapeHTML, slugify } from '@wikibonsai/twine-utils';
+
+import * as twine from '@wikibonsai/twine-utils';
 import * as wikirefs from '@wikibonsai/wikirefs';
 
 import type { WikiRefsOptions } from './lib/types';
@@ -16,7 +17,7 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
     resolveHtmlHref: (fname: string) => {
       const extname: string = wikirefs.isMedia(fname) ? fname.slice(fname.lastIndexOf('.')) : '';
       fname = fname.replace(extname, '');
-      return '/' + slugify(fname) + extname;
+      return '/' + twine.slugify(fname) + extname;
     },
     resolveEmbedContent: (fname: string, _hText?: string | undefined) => Promise.resolve(fname + ' content'),
     baseUrl: '',
@@ -123,11 +124,11 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
   extension.renderer = {
     ...(extension.renderer || {}),
     html(token: any): string {
-      return escapeHTML(token.text);
+      return twine.escapeHTML(token.text);
     },
     text(token: any): string | false {
       if (('tokens' in token && token.tokens) || token.escaped) { return false; } // default path
-      return escapeHTML(token.text).replace(/&#39;/g, '\'');
+      return twine.escapeHTML(token.text).replace(/&#39;/g, '\'');
     },
     paragraph(this: any, token: any): string | false {
       const html: string | false = embedParagraph

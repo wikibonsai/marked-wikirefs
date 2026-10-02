@@ -2,13 +2,13 @@ import { defu } from 'defu';
 import { Marked } from 'marked';
 import markedFootnote from 'marked-footnote';
 
-import { getHeaderSection } from '@wikibonsai/twine-utils';
+import * as twine from '@wikibonsai/twine-utils';
 import * as wikirefs from '@wikibonsai/wikirefs';
-import wikirefsExtension from '../src';
-import type { WikiRefsOptions } from '../src/lib/types';
-
 import type { TestFileData } from '@wikibonsai/wikirefs-spec';
 import { fileDataMap, makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
+
+import wikirefsExtension from '../src';
+import type { WikiRefsOptions } from '../src/lib/types';
 
 
 // shared render-test setup. wikirefs stands alone here — caml is not co-registered
@@ -46,7 +46,7 @@ export function buildMd(extraOpts: Partial<WikiRefsOptions> = {}): MdFn {
       let mkdnContent: string | undefined = fakeFile ? fakeFile.content : undefined;
       // section extraction via header
       if (mkdnContent && hText && hText.trim().length > 0) {
-        const section: string | undefined = getHeaderSection(mkdnContent, hText);
+        const section: string | undefined = twine.getHeaderSection(mkdnContent, hText);
         if (section !== undefined) {
           mkdnContent = section;
         } else {

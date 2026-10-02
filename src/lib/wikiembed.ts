@@ -1,5 +1,6 @@
 import type { MarkedExtension } from 'marked';
-import { escapeHTML, extname, slugify, PDF_EXT, AUDIO_EXTS, IMAGE_EXTS, VIDEO_EXTS } from '@wikibonsai/twine-utils';
+
+import * as twine from '@wikibonsai/twine-utils';
 import * as wikirefs from '@wikibonsai/wikirefs';
 
 import { WIKI } from './const';
@@ -19,7 +20,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
   // inline (below) and this block is HOISTED out of its paragraph by the paragraph renderer.
   function renderEmbedBlock(filename: string, hText: string | undefined, label: string | undefined): string {
     let htmlHref: string | undefined = opts.resolveHtmlHref ? opts.resolveHtmlHref(filename) : '/' + filename;
-    if (htmlHref && hText) { htmlHref = htmlHref + '#' + slugify(hText); }
+    if (htmlHref && hText) { htmlHref = htmlHref + '#' + twine.slugify(hText); }
     const htmlText: string = (opts.resolveHtmlText && opts.resolveHtmlText(filename)) ? opts.resolveHtmlText(filename) : filename;
     const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(filename) : '';
     const baseUrl: string = opts.baseUrl || '';
@@ -29,27 +30,27 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     // media embed -> <figure class="embed-media"> (+ optional <figcaption> from |label)
     if (wikirefs.isMedia(filename)) {
       // note-derived strings land in attributes/text -- escape at the render boundary
-      const filenameSlug: string = escapeHTML(filename.trim().toLowerCase().replace(/ /g, '-'));
-      const mediaExt: string = extname(filename).toLowerCase();
-      const mime: string = extname(filename).replace('.', '').toLowerCase();
-      const url: string = htmlHref ? escapeHTML(baseUrl + htmlHref) : '';
+      const filenameSlug: string = twine.escapeHTML(filename.trim().toLowerCase().replace(/ /g, '-'));
+      const mediaExt: string = twine.extname(filename).toLowerCase();
+      const mime: string = twine.extname(filename).replace('.', '').toLowerCase();
+      const url: string = htmlHref ? twine.escapeHTML(baseUrl + htmlHref) : '';
       const src: string = htmlHref ? ` src="${url}"` : '';
       let media: string;
-      if (mediaExt === PDF_EXT) {
+      if (mediaExt === twine.PDF_EXT) {
         const data: string = url;
         media = `<object class="${cssNames.embedPDF || 'embed-pdf'}" data="${data}" type="application/pdf">\n`
               + `<a href="${data}">${filenameSlug}</a>\n`
               + `</object>`;
-      } else if (AUDIO_EXTS.has(mediaExt)) {
+      } else if (twine.AUDIO_EXTS.has(mediaExt)) {
         media = `<audio class="${cssNames.embedAudio || 'embed-audio'}" controls type="audio/${mime}"${src}></audio>`;
-      } else if (IMAGE_EXTS.has(mediaExt)) {
+      } else if (twine.IMAGE_EXTS.has(mediaExt)) {
         media = `<img class="${cssNames.embedImage || 'embed-image'}"${src} alt="${filenameSlug}">`;
-      } else if (VIDEO_EXTS.has(mediaExt)) {
+      } else if (twine.VIDEO_EXTS.has(mediaExt)) {
         media = `<video class="${cssNames.embedVideo || 'embed-video'}" controls type="video/${mime}"${src}></video>`;
       } else {
         media = 'media error';
       }
-      const caption: string = (label !== undefined && label.length > 0) ? `<figcaption>${escapeHTML(label)}</figcaption>\n` : '';
+      const caption: string = (label !== undefined && label.length > 0) ? `<figcaption>${twine.escapeHTML(label)}</figcaption>\n` : '';
       return `<figure class="${cssNames.embedMedia || 'embed-media'}" src="${filenameSlug}" alt="${filenameSlug}">\n`
            + `${media}\n${caption}</figure>\n`;
     }
@@ -60,11 +61,11 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     // title
     html += `<div class="${cssNames.embedTitle || 'embed-title'}">\n`;
     // note-derived href + text -- escape at the render boundary
-    const url: string = htmlHref ? escapeHTML(baseUrl + htmlHref) : '';
-    const text: string = escapeHTML(htmlText);
+    const url: string = htmlHref ? twine.escapeHTML(baseUrl + htmlHref) : '';
+    const text: string = twine.escapeHTML(htmlText);
     if (htmlHref) {
       const css: string[] = [ cssNames.wiki || 'wiki', cssNames.embed || 'embed' ];
-      if (doctype) { css.push((cssNames.doctype || 'doctype__') + slugify(doctype)); }
+      if (doctype) { css.push((cssNames.doctype || 'doctype__') + twine.slugify(doctype)); }
       html += `<a class="${css.join(' ')}" href="${url}" data-href="${url}">\n${text}\n</a>\n`;
     } else {
       html += `<a class="${cssNames.wiki || 'wiki'} ${cssNames.embed || 'embed'} ${cssNames.invalid || 'invalid'}">\n${text}\n</a>\n`;
@@ -82,7 +83,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     html += `<div class="${cssNames.embedContent || 'embed-content'}">\n`;
     // no trailing \n after the placeholder — postprocess fills it with content normalized to
     // exactly one trailing \n, so </div> sits on its own line with no spurious blank.
-    html += `<div id="${placeholderId}" class="embed-placeholder" data-filename="${escapeHTML(filename)}"${hText !== undefined ? ` data-header="${escapeHTML(hText)}"` : ''}>Loading content for '${escapeHTML(filename)}'...</div>`;
+    html += `<div id="${placeholderId}" class="embed-placeholder" data-filename="${twine.escapeHTML(filename)}"${hText !== undefined ? ` data-header="${twine.escapeHTML(hText)}"` : ''}>Loading content for '${twine.escapeHTML(filename)}'...</div>`;
     html += '</div>\n';
     html += '</article>\n';
     embedPlaceholders.set(placeholderId, { filename, hText });
