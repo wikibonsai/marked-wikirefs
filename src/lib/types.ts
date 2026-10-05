@@ -3,6 +3,9 @@ export interface WikiRefsOptions {
   resolveHtmlText: (fname: string) => string | undefined;
   resolveHtmlHref: (fname: string) => string | undefined;
   resolveDocType?: (fname: string) => string | undefined;
+  // header-level existence: false = valid file, invalid header (render the invalid
+  // header span); true/undefined = render unchanged (no index truth — never guess).
+  resolveMkdnHeader?: (fname: string, header: string) => boolean | undefined;
   resolveEmbedContent?: (fname: string, hText?: string | undefined) => Promise<string | undefined>;
   // metadata functions
   addAttr?: (attrType: string, fname: string) => void;
@@ -20,6 +23,7 @@ export interface WikiRefsOptions {
     link?: string;
     type?: string;
     embed?: string;
+    header?: string;
     // types
     reftype?: string;
     doctype?: string;

@@ -75,10 +75,18 @@ export function wikilinks(opts: any = {}): MarkedExtension {
                 break;
               }
             }
+            // valid file, invalid header: the dead fragment materializes as an invalid
+            // span (a label replaces a healthy link's display, but a dead fragment
+            // still renders after it)
+            let headerSpan: string = '';
+            if (header && header.length > 0
+              && opts.resolveMkdnHeader && (opts.resolveMkdnHeader(filename, header) === false)) {
+              headerSpan = `<span class="${cssNames.wiki || 'wiki'} ${cssNames.header || 'header'} ${cssNames.invalid || 'invalid'}">#${twine.escapeHTML(header)}</span>`;
+            }
             // create link
             // note-derived href + text -- escape at the render boundary (escapeHTML)
             const url: string = twine.escapeHTML((opts.baseUrl || '') + htmlHref);
-            const html: string = `<a class="${css}" href="${url}" data-href="${url}">${twine.escapeHTML(displayText)}</a>`;
+            const html: string = `<a class="${css}" href="${url}" data-href="${url}">${twine.escapeHTML(displayText)}${headerSpan}</a>`;
             // add metadata
             if (opts.addLink) {
               opts.addLink(linktype || '', filename, header);
