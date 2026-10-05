@@ -75,18 +75,25 @@ export function wikilinks(opts: any = {}): MarkedExtension {
                 break;
               }
             }
-            // valid file, invalid header: the dead fragment materializes as an invalid
-            // span (a label replaces a healthy link's display, but a dead fragment
-            // still renders after it)
-            let headerSpan: string = '';
+            // valid file, invalid header: TWO anchors — a fragment-less valid file
+            // anchor (navigate) + an invalid header anchor carrying the full
+            // file#fragment href (the consumer's creation trigger). labels ride
+            // the file anchor.
+            let invalidHeader: boolean = false;
             if (header && header.length > 0
               && opts.resolveMkdnHeader && (opts.resolveMkdnHeader(filename, header) === false)) {
-              headerSpan = `<span class="${cssNames.wiki || 'wiki'} ${cssNames.header || 'header'} ${cssNames.invalid || 'invalid'}">#${twine.escapeHTML(header)}</span>`;
+              invalidHeader = true;
             }
             // create link
             // note-derived href + text -- escape at the render boundary (escapeHTML)
-            const url: string = twine.escapeHTML((opts.baseUrl || '') + htmlHref);
-            const html: string = `<a class="${css}" href="${url}" data-href="${url}">${twine.escapeHTML(displayText)}${headerSpan}</a>`;
+            const fullUrl: string = twine.escapeHTML((opts.baseUrl || '') + htmlHref);
+            const fileUrl: string = invalidHeader
+              ? twine.escapeHTML((opts.baseUrl || '') + htmlHref.replace(/#.*$/, ''))
+              : fullUrl;
+            let html: string = `<a class="${css}" href="${fileUrl}" data-href="${fileUrl}">${twine.escapeHTML(displayText)}</a>`;
+            if (invalidHeader) {
+              html += `<a class="${cssNames.wiki || 'wiki'} ${cssNames.header || 'header'} ${cssNames.invalid || 'invalid'}" href="${fullUrl}" data-href="${fullUrl}">#${twine.escapeHTML(header as string)}</a>`;
+            }
             // add metadata
             if (opts.addLink) {
               opts.addLink(linktype || '', filename, header);

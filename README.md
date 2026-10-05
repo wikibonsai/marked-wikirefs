@@ -14,7 +14,7 @@ Note that this plugin only parses the input -- it is up to you to assign appropr
 Install with [npm](https://docs.npmjs.com/cli/v9/commands/npm-install):
 
 ```
-$ npm install marked-wikirefs
+$ npm install @wikibonsai/marked-wikirefs
 ```
 
 ## Use
@@ -22,7 +22,7 @@ $ npm install marked-wikirefs
 ```js
 import { marked } from 'marked';
 import * as wikirefs from '@wikibonsai/wikirefs';
-import wikirefsExtension from 'marked-wikirefs';
+import wikirefsExtension from '@wikibonsai/marked-wikirefs';
 
 const options = {
   resolveHtmlHref: (fname) => {
@@ -48,10 +48,10 @@ const html = await marked.parse('[[wikilink]]');
 Require style imports work as well:
 
 ```js
-const wikirefs = require('marked-wikirefs');
+const wikirefs = require('@wikibonsai/marked-wikirefs');
 
 // if you encounter issues, try:
-const wikirefs = require('marked-wikirefs').default;
+const wikirefs = require('@wikibonsai/marked-wikirefs').default;
 ```
 
 ## Syntax
@@ -183,6 +183,12 @@ Be sure to handle self-references and cycles when re-using the same marked insta
 Returns the URL for a wikilink or wikiembed target. Receives only the **filename** (no `#fragment`); the extension appends the fragment when the user wrote `[[fname#section]]` or `![[fname#section]]`. Return `undefined` if the file doesn’t exist (the ref will render as invalid).
 
 Default: `'/' + fname.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '')`.
+
+### `resolveMkdnHeader?: (fname: string, header: string) => boolean | undefined`
+
+Answers whether the target file actually contains the markdown heading a `[[fname#header]]` ref points at (match by slug, so `#header-text` and `#Header Text` both resolve). Return `false` for a **valid file, invalid header**: the ref renders as two anchors — a fragment-less valid file anchor plus an `<a class="wiki header invalid">` carrying the full `file#fragment` href (a consumer may intercept it for click-to-create). Return `true` or `undefined` (or omit the option) to render the single valid anchor unchanged — `undefined` means "no index to ask"; never guess invalid.
+
+Default: unset (header existence is never checked).
 
 ### `resolveHtmlText: (fname: string) => string | undefined`
 
