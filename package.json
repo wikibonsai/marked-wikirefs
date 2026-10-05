@@ -1,5 +1,5 @@
 {
-  "name": "marked-wikirefs",
+  "name": "@wikibonsai/marked-wikirefs",
   "version": "0.0.8",
   "description": "marked extension to add wikirefs (including [[wikilinks]])",
   "license": "GPL-3.0",
