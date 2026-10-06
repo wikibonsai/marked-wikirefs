@@ -21,12 +21,15 @@ export type MdFn = ((src: string) => Promise<string>) & { parse: (src: string, o
 // renders fixture content w/ cycle detection + header extraction. `extraOpts` layers a
 // per-case opts override ON TOP of the render-only mock base (defu: extraOpts wins), so
 // config cases can flip toggles / swap resolvers / rename css classes off one shared base.
-export function buildMd(extraOpts: Partial<WikiRefsOptions> = {}): MdFn {
+export function buildMd(extraOpts: Partial<WikiRefsOptions> = {}, ctxOpts?: { docTypes?: boolean }): MdFn {
   let cycleStack: string[] = [];
   // eslint-disable-next-line prefer-const -- forward-referenced by the embed resolver closure below, assigned after the pipeline is built
   let md: MdFn;
+  // doctype resolution is opt-in (wikiDocTypeCases) — the main suites run without it
+  const { resolveDocType, ...sharedBase } = makeMockOptsForRenderOnly();
   const mockOpts: Partial<WikiRefsOptions> = {
-    ...makeMockOptsForRenderOnly(),
+    ...sharedBase,
+    ...(ctxOpts?.docTypes ? { resolveDocType } : {}),
     // note: it ain't pretty, but it gets the job done...
     resolveEmbedContent: async function(filename: string, hText?: string | undefined): Promise<string | undefined> {
       // markdown-only

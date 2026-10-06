@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import type { WikiRefTestCase } from '@wikibonsai/wikirefs-spec';
-import { wikiRefCases, wikiAttrWithoutCAML } from '@wikibonsai/wikirefs-spec';
+import { wikiRefCases, wikiAttrWithoutCAML, wikiDocTypeCases } from '@wikibonsai/wikirefs-spec';
 
 import type { MdFn } from './setup';
 import { buildMd } from './setup';
@@ -150,6 +150,16 @@ describe('marked-wikirefs: render', () => {
 
     run(() => md, 'wikirefs-spec', wikiRefCases);
     run(() => md, 'wiki attrs (no caml — wikirefs handles the primitive)', wikiAttrWithoutCAML);
+
+  });
+
+  describe('render; mkdn -> html; w/ doctypes', () => {
+
+    beforeEach(() => {
+      md = buildMd({}, { docTypes: true }) as MdFn;
+    });
+
+    run(() => md, 'w/ doctypes', wikiDocTypeCases);
 
   });
 
