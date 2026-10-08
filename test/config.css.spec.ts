@@ -18,7 +18,7 @@ describe('config; css class names', () => {
       }
     });
   }
-  
+
   // one custom cssName per case. exact-html pins the custom class into the markup AND
   // (by exact-match) guarantees the default class it replaced is gone. some keys only
   // surface on a specific input (typed link / media embed) or need an extra resolver.

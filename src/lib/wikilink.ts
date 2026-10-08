@@ -100,8 +100,8 @@ export function wikilinks(opts: any = {}): MarkedExtension {
             }
             return html;
           }
-        }
-      }
-    ]
+        },
+      },
+    ],
   };
-} 
+}

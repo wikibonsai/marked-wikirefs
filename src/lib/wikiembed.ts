@@ -40,7 +40,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
         const data: string = url;
         media = `<object class="${cssNames.embedPDF || 'embed-pdf'}" data="${data}" type="application/pdf">\n`
               + `<a href="${data}">${filenameSlug}</a>\n`
-              + `</object>`;
+              + '</object>';
       } else if (twine.AUDIO_EXTS.has(mediaExt)) {
         media = `<audio class="${cssNames.embedAudio || 'embed-audio'}" controls type="audio/${mime}"${src}></audio>`;
       } else if (twine.IMAGE_EXTS.has(mediaExt)) {

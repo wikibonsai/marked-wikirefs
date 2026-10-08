@@ -61,7 +61,7 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
       enable: true,
       title: 'Embed Content',
       errorContent: 'Error: Content not found for ',
-    }
+    },
   };
   // defu(source, ...defaults): source (user opts) wins, defaults fill gaps —
   // same precedence as the old merge({}, defaults, opts), but non-mutating and
@@ -70,7 +70,7 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
   // merge extensions
   const extension: MarkedExtension = {
     extensions: [],
-    async: true
+    async: true,
   };
   const preprocessHooks: Array<(text: string) => string | Promise<string>> = [];
   const postprocessHooks: Array<(html: string) => string | Promise<string>> = [];
@@ -162,7 +162,7 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
         }
       }
       return result;
-    }
+    },
   };
   return extension;
 }

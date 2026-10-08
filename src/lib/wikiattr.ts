@@ -7,7 +7,7 @@ import type { WikiRefsOptions, AttributeCollection } from './types';
 
 
 export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
-  
+
   const attributeCollection: AttributeCollection = {};
   // helpers
 
@@ -132,7 +132,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
       const backticksBefore = (charsBeforePosition.match(/`/g) || []).length;
       const charsAfterPosition = content.substring(position);
       const backticksAfter = (charsAfterPosition.match(/`/g) || []).length;
-      
+
       // If we have an odd number before and at least one after, we're in a code span
       if (backticksBefore % 2 !== 0 && backticksAfter > 0) {
         return false;
@@ -177,7 +177,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
               start: start,
               end: start + matchText.length,
               original: matchText,
-              replacement: '' // Replace with empty string
+              replacement: '', // Replace with empty string
             });
           } else {
             // For invalid contexts, we won't modify the content at all
@@ -189,9 +189,9 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
         replacements.sort((a, b) => b.start - a.start);
 
         for (const r of replacements) {
-          modified = 
-            modified.substring(0, r.start) + 
-            r.replacement + 
+          modified =
+            modified.substring(0, r.start) +
+            r.replacement +
             modified.substring(r.end);
         }
 
@@ -224,7 +224,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
             }
             const url: string = (opts.baseUrl || '') + href;
             return `<a class="${css}" href="${url}" data-href="${url}">${text}</a>`;
-          }
+          },
         );
         // Render attribute box
         const attrboxHtml: string = renderAttributeBox();
@@ -241,8 +241,8 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
         });
 
         return result;
-      }
-    }
+      },
+    },
   };
 }
 
