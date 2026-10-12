@@ -18,6 +18,7 @@ describe('config; construct toggling', () => {
 
   function run(contextMsg: string, tests: TestCase[]): void {
     context(contextMsg, () => {
+
       let i: number = 0;
       for (const test of tests) {
         const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
@@ -26,6 +27,7 @@ describe('config; construct toggling', () => {
           assert.strictEqual(actlHtml, test.html);
         });
       }
+
     });
   }
 

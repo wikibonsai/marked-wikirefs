@@ -17,6 +17,7 @@ describe('marked-wikirefs: render', () => {
 
   function run(getMd: () => MdFn, contextMsg: string, tests: WikiRefTestCase[], overrides?: Record<string, string>): void {
     context(contextMsg, () => {
+
       let i: number = 0;
       for(const test of tests) {
         const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
@@ -27,6 +28,7 @@ describe('marked-wikirefs: render', () => {
           assert.strictEqual(actlHTML, expdHTML);
         });
       }
+
     });
   }
 
