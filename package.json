@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@wikibonsai/kernel-contract": "portal:../../base/kernel-contract",
-    "@wikibonsai/soil-kit": "portal:../../base/soil-kit",
+    "@wikibonsai/soil-kit": "portal:../../base/soil-kit/ts",
     "@wikibonsai/wikirefs-spec": "portal:../../base/wikirefs/spec",
     "marked": "^15.0.4",
     "marked-footnote": "^1.2.4"
