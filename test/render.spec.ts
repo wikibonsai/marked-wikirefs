@@ -79,10 +79,10 @@ describe('marked-wikirefs: render', () => {
           // here (the attr line disrupts it), so the ref + def render as text and the wiki
           // VALUE resolves to a body wikilink. caml-agnostic: caml does not extract an attr
           // from the footnote-def line, so the dual produces the identical output.
-          if (testcase.descr === 'wikiattr; unprefixed; w/ other mkdn constructs; nested; gfm; footnote') {
+          if (testcase.descr === 'mixed; fall-through; wikiattr -> wikilink; unprefixed; w/ other mkdn constructs; nested; gfm; footnote') {
             testcase.html = '<p>[^fn]\n[^fn]<a class="wiki link type reftype__attrtype" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a></p>\n';
           }
-          if (testcase.descr === 'wikiattr; prefixed; w/ other mkdn constructs; nested; gfm; footnote') {
+          if (testcase.descr === 'mixed; fall-through; wikiattr -> wikilink; prefixed; w/ other mkdn constructs; nested; gfm; footnote') {
             testcase.html = '<p>[^fn]\n[^fn]: <a class="wiki link type reftype__attrtype" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a></p>\n';
           }
           // wikiembed; full-doc with footnote
