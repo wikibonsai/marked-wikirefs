@@ -19,7 +19,7 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
       fname = fname.replace(extname, '');
       return '/' + twine.slugify(fname) + extname;
     },
-    resolveEmbedContent: (fname: string, _hText?: string | undefined) => Promise.resolve(fname + ' content'),
+    resolveEmbedContent: (fname: string, hText?: string | undefined) => Promise.resolve(hText ? fname + ' content at ' + hText : fname + ' content'),
     baseUrl: '',
     cssNames: {
       // wiki
@@ -76,7 +76,7 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
   const postprocessHooks: Array<(html: string) => string | Promise<string>> = [];
   // wikiattrs
   if (fullOpts.attrs && fullOpts.attrs.enable) {
-    const attrsExt = wikiattrs(fullOpts);
+    const attrsExt: MarkedExtension = wikiattrs(fullOpts);
     if (extension.extensions && attrsExt.extensions) {
       extension.extensions = extension.extensions.concat(attrsExt.extensions);
     }
@@ -88,7 +88,7 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
   }
   // wikilinks
   if (fullOpts.links && fullOpts.links.enable) {
-    const linksExt = wikilinks(fullOpts);
+    const linksExt: MarkedExtension = wikilinks(fullOpts);
     if (extension.extensions && linksExt.extensions) {
       extension.extensions = extension.extensions.concat(linksExt.extensions);
     }
@@ -100,7 +100,7 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
   }
   // wikiembeds
   if (fullOpts.embeds && fullOpts.embeds.enable) {
-    const embedsExt = wikiembeds(fullOpts);
+    const embedsExt: MarkedExtension = wikiembeds(fullOpts);
     if (extension.extensions && embedsExt.extensions) {
       extension.extensions = extension.extensions.concat(embedsExt.extensions);
     }
@@ -140,9 +140,9 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
   };
   extension.hooks = {
     async preprocess(markdown: string): Promise<string> {
-      let result = markdown;
+      let result: string = markdown;
       for (const hook of preprocessHooks) {
-        const output = hook(result);
+        const output: string | Promise<string> = hook(result);
         if (output instanceof Promise) {
           result = await output;
         } else {
@@ -152,9 +152,9 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
       return result;
     },
     async postprocess(html: string): Promise<string> {
-      let result = html;
+      let result: string = html;
       for (const hook of postprocessHooks) {
-        const output = hook(result);
+        const output: string | Promise<string> = hook(result);
         if (output instanceof Promise) {
           result = await output;
         } else {
