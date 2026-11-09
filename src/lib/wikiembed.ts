@@ -1,4 +1,4 @@
-import type { MarkedExtension } from 'marked';
+import type { MarkedExtension, Tokens } from 'marked';
 
 import * as twine from '@wikibonsai/twine-utils';
 import * as wikirefs from '@wikibonsai/wikirefs';
@@ -100,10 +100,10 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
       {
         name: WIKI.EMBED,
         level: 'inline',
-        start(src: string) {
+        start(src: string): number {
           return src.indexOf('![[');
         },
-        tokenizer(src: string) {
+        tokenizer(src: string): Tokens.Generic | undefined {
           const match: RegExpExecArray | null = wikirefs.RGX.WIKI.EMBED.exec(src);
           if (!match || match.length < 1 || match.index !== 0) {
             return undefined;
@@ -118,7 +118,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
         },
         // fallback: an embed rendered outside a paragraph (e.g. a heading/list) still renders as
         // the block. normally the paragraph renderer intercepts and hoists it.
-        renderer(token: any) {
+        renderer(token: Tokens.Generic): string {
           return renderEmbedBlock(token.filename, token.header, token.label);
         },
       },
@@ -154,7 +154,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
       },
     },
     hooks: {
-      async postprocess(html: string) {
+      async postprocess(html: string): Promise<string> {
         if (!opts.resolveEmbedContent || embedPlaceholders.size === 0) {
           return html;
         }
@@ -171,7 +171,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
             const embedContent: string | undefined = await opts.resolveEmbedContent(filename, hText);
             const filled: string = (embedContent ? embedContent : errorString).replace(/\n+$/, '') + '\n';
             processedHtml = processedHtml.replace(placeholderRegex, () => filled);
-          } catch (error) {
+          } catch {
             processedHtml = processedHtml.replace(placeholderRegex, () => errorString.replace(/\n+$/, '') + '\n');
           }
         }

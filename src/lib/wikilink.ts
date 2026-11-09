@@ -1,4 +1,4 @@
-import type { MarkedExtension } from 'marked';
+import type { MarkedExtension, Tokens } from 'marked';
 
 import * as twine from '@wikibonsai/twine-utils';
 import * as wikirefs from '@wikibonsai/wikirefs';
@@ -12,16 +12,16 @@ export function wikilinks(opts: any = {}): MarkedExtension {
       {
         name: WIKI.LINK,
         level: 'inline',
-        start(src: string) {
+        start(src: string): number {
           const match: RegExpExecArray | null = new RegExp(wikirefs.RGX.WIKI.LINK.source, 'gm').exec(src);
           return match ? 0 : -1;
         },
-        tokenizer(src: string) {
+        tokenizer(src: string): Tokens.Generic | undefined {
           const match: RegExpExecArray | null = wikirefs.RGX.WIKI.LINK.exec(src);
           if (!match || match.length < 1 || match.index !== 0) {
             return undefined;
           }
-          const token = {
+          const token: Tokens.Generic = {
             type: WIKI.LINK,
             raw: match[0],
             linktype: match[1] ? match[1].trim() : null,
@@ -31,7 +31,7 @@ export function wikilinks(opts: any = {}): MarkedExtension {
           };
           return token;
         },
-        renderer(token: any) {
+        renderer(token: Tokens.Generic): string {
           // token fields (LINK regex: 1=linktype, 2=filename, 3=header, 4=label)
           const raw: string = token.raw;
           const filename: string = token.filename;

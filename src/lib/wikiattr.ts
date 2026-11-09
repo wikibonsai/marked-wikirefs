@@ -45,7 +45,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
         const doctype : string | undefined = opts.resolveDocType ? opts.resolveDocType(filename) : '';
         // invalid
         if (htmlHref === undefined) {
-          const wikitext = filename || 'error';
+          const wikitext: string = filename || 'error';
           attrboxHtml += `<dd><a class="${cssNames.attr || 'attr'} ${cssNames.wiki || 'wiki'} ${cssNames.invalid || 'invalid'}">${twine.escapeHTML(wikirefs.CONST.MARKER.OPEN + wikitext + wikirefs.CONST.MARKER.CLOSE)}</a></dd>\n`;
 
         // valid
@@ -58,7 +58,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
           // NO reftype__ here: the attrtype's class lives on the <dt> above --
           // attr anchors carry structure + doctype only
           if (doctype) {
-            const docTypeSlug = twine.slugify(doctype);
+            const docTypeSlug: string = twine.slugify(doctype);
             cssClassArray.push((cssNames.doctype || 'doctype__') + docTypeSlug);
           }
           const css: string = cssClassArray.join(' ');
@@ -111,14 +111,14 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
 
     // Fenced code block (```)
     if (content.includes('```')) {
-      const codeFenceStr = '```'; // Simplify for reliability
-      const beforeMatch = content.substring(0, position).lastIndexOf(codeFenceStr);
+      const codeFenceStr: string = '```'; // Simplify for reliability
+      const beforeMatch: number = content.substring(0, position).lastIndexOf(codeFenceStr);
       if (beforeMatch >= 0) {
-        const afterMatch = content.indexOf(codeFenceStr, position);
+        const afterMatch: number = content.indexOf(codeFenceStr, position);
         // If we found an opening ``` before and a closing ``` after
         if (afterMatch > position) {
           // Simple check: odd number of ``` before position means we're in a code block
-          const blockMarkers = (content.substring(0, position).match(/```/g) || []).length;
+          const blockMarkers: number = (content.substring(0, position).match(/```/g) || []).length;
           if (blockMarkers % 2 !== 0) {
             return false;
           }
@@ -128,10 +128,10 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
 
     // Code span (inline code with backticks)
     if (content.includes('`')) {
-      const charsBeforePosition = content.substring(0, position);
-      const backticksBefore = (charsBeforePosition.match(/`/g) || []).length;
-      const charsAfterPosition = content.substring(position);
-      const backticksAfter = (charsAfterPosition.match(/`/g) || []).length;
+      const charsBeforePosition: string = content.substring(0, position);
+      const backticksBefore: number = (charsBeforePosition.match(/`/g) || []).length;
+      const charsAfterPosition: string = content.substring(position);
+      const backticksAfter: number = (charsAfterPosition.match(/`/g) || []).length;
 
       // If we have an odd number before and at least one after, we're in a code span
       if (backticksBefore % 2 !== 0 && backticksAfter > 0) {
@@ -145,7 +145,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
   return {
     extensions: [], // no tokenizers
     hooks: {
-      preprocess(markdown: string) {
+      preprocess(markdown: string): string {
         // Clear the attribute collection
         Object.keys(attributeCollection).forEach(key => {
           delete attributeCollection[key];
@@ -157,7 +157,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
         markdown = markdown.replace(/\r\n/g, '\n');
 
         // Find all wikiattrs
-        const attrMatches = wikirefs.RGX.WIKI.ATTR(markdown);
+        const attrMatches: wikirefs.MatchAttr[] = wikirefs.RGX.WIKI.ATTR(markdown);
         let modified: string = markdown;
         const replacements: any[] = [];
 
@@ -198,7 +198,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
         return modified;
       },
 
-      postprocess(html) {
+      postprocess(html: string): string {
         // enrich hand-off: a co-registered marked-caml renders wiki attr values as plain
         // string spans — <span class="attr string">[[target]]</span> (the literal
         // [[...]] text is the only wiki signal; a genuine string value is never
