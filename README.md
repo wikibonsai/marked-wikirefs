@@ -1,6 +1,7 @@
 # marked-wikirefs
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
+[![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 [![NPM package](https://img.shields.io/npm/v/marked-wikirefs)](https://npmjs.org/package/marked-wikirefs)
 
 A marked plugin to process [[[wikirefs]]](https://github.com/wikibonsai/wikirefs)
@@ -65,7 +66,6 @@ Wikilinks and wikiembeds support an optional **header** (fragment) so you can li
 - **Wikilinks:** `[[file#section]]` or `[[file#Section Title]]` — the link href gets a `#section-slug` fragment appended; display text is the label (if any), else the resolved title.
 - **Wikiembeds:** `![[file#section]]` — the embed title/link use the same href with fragment; `resolveEmbedContent(fname, hText)` is called so you can return only that section’s content.
 
-## Option recommendations
 ## System
 
 The extension builds one marked extension per construct and merges them into a single `MarkedExtension` with chained preprocess and postprocess hooks. The option resolvers answer where a file lives and what to call it; the metadata hooks report each wikiref found. Wikiref syntax comes from [wikirefs](https://github.com/wikibonsai/wikirefs), slugs and escaping from [twine-utils](https://github.com/wikibonsai/twine-utils).
@@ -115,6 +115,7 @@ flowchart BT
     style twine stroke-dasharray:6 4,fill:none
 ```
 
+## Option recommendations
 
 For render output:
 - `resolveHtmlText`
@@ -150,7 +151,7 @@ Called when a wikiembed is rendered; use for metadata or indexing.
 
 These are options wikiattrs-specific options.
 
-If `markdown-it-wikirefs` is being used in conjunction with `markdown-it-caml`, `attrs` options may be set in `markdown-it-caml` and will apply to `markdown-it-wikirefs` as well.
+If `marked-wikirefs` is being used in conjunction with [`marked-caml`](https://github.com/wikibonsai/marked-caml), `attrs` options may be set in `marked-caml` and will apply to `marked-wikirefs` as well.
 
 #### `attrs.enable`
 
