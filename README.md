@@ -66,6 +66,55 @@ Wikilinks and wikiembeds support an optional **header** (fragment) so you can li
 - **Wikiembeds:** `![[file#section]]` — the embed title/link use the same href with fragment; `resolveEmbedContent(fname, hText)` is called so you can return only that section’s content.
 
 ## Option recommendations
+## System
+
+The extension builds one marked extension per construct and merges them into a single `MarkedExtension` with chained preprocess and postprocess hooks. The option resolvers answer where a file lives and what to call it; the metadata hooks report each wikiref found. Wikiref syntax comes from [wikirefs](https://github.com/wikibonsai/wikirefs), slugs and escaping from [twine-utils](https://github.com/wikibonsai/twine-utils).
+
+```mermaid
+%% wb:diagram system
+%% wb:unbound consumers
+%% wb:pkg wikirefs = wikirefs
+%% wb:pkg twine = twine-utils
+%% wb:role blue = stateless compute
+%% wb:role purple = owns state
+flowchart BT
+    consumers["<b>consumers</b><br/>own the marked instance"]
+
+    extension["<b>extension</b><br/>merges the rules the options enable and chains their hooks<br/>owns: the option defaults and the html, text, and paragraph renderer seam<hr/><i>src/index.ts, src/lib/types.ts, src/lib/const.ts</i>"]
+
+    subgraph rules[" "]
+        wikiattr["<b>wikiattr</b><br/>preprocess hook collects attr lines, postprocess hook renders the attrbox<br/>owns: the per-render attr collection<hr/><i>src/lib/wikiattr.ts</i>"]
+        wikilink["<b>wikilink</b><br/>inline tokenizer and anchor renderer<br/>owns: nothing<hr/><i>src/lib/wikilink.ts</i>"]
+        wikiembed["<b>wikiembed</b><br/>inline tokenizer, paragraph hoist, and async postprocess content fill<br/>owns: the per-render embed placeholders<hr/><i>src/lib/wikiembed.ts</i>"]
+    end
+
+    wikirefs["<b>wikirefs</b><br/>the wikiref grammar"]
+    twine["<b>twine-utils</b><br/>slugs and html escaping"]
+
+    consumers -->|"options"| extension
+    extension -->|"options"| wikiattr
+    extension -->|"options"| wikilink
+    extension -->|"options"| wikiembed
+    consumers -->|"markdown"| rules
+    rules -->|"html, metadata calls"| consumers
+
+    wikiattr -.-> wikirefs
+    wikilink -.-> wikirefs
+    wikiembed -.-> wikirefs
+    extension -.-> wikirefs
+    wikiattr -.-> twine
+    wikilink -.-> twine
+    wikiembed -.-> twine
+    extension -.-> twine
+
+    style rules stroke:#5a8fd6,stroke-width:2px,fill:none
+    style wikiattr stroke:#9b7fc7,stroke-width:2px,fill:none
+    style wikiembed stroke:#9b7fc7,stroke-width:2px,fill:none
+    style consumers stroke-dasharray:6 4,fill:none
+    style wikirefs stroke-dasharray:6 4,fill:none
+    style twine stroke-dasharray:6 4,fill:none
+```
+
 
 For render output:
 - `resolveHtmlText`
