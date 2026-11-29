@@ -1,3 +1,5 @@
+/** The marked extension: parses wikiattrs, wikilinks, and wikiembeds into wiki html. */
+
 import type { MarkedExtension } from 'marked';
 import { defu } from 'defu';
 
@@ -63,9 +65,7 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
       errorContent: 'Error: Content not found for ',
     },
   };
-  // defu(source, ...defaults): source (user opts) wins, defaults fill gaps —
-  // same precedence as the old merge({}, defaults, opts), but non-mutating and
-  // with an explicit __proto__/constructor guard (drops the lodash dep).
+  // defu: user opts win, defaults fill the gaps (non-mutating; __proto__ and constructor keys are dropped)
   const fullOpts: WikiRefsOptions = defu(opts, defaults) as WikiRefsOptions;
   // merge extensions
   const extension: MarkedExtension = {
@@ -110,30 +110,29 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
       if (embedsExt.hooks.postprocess) postprocessHooks.push(embedsExt.hooks.postprocess);
     }
     // Add renderer overrides (e.g. wikiembeds' paragraph hoist)
-    if (embedsExt.renderer) { extension.renderer = { ...(extension.renderer || {}), ...embedsExt.renderer }; }
+    if (embedsExt.renderer) {
+      extension.renderer = { ...(extension.renderer || {}), ...embedsExt.renderer };
+    }
   }
-  // marked-core conformance: wikirefs-spec pins CommonMark-shaped passthrough;
-  // marked diverges in three ways -- conform at the renderer seam (extension-owned,
-  // so every consumer of this plugin gets it):
-  //   1. marked passes raw html through UNescaped; the spec pins it escaped-as-text.
-  //   2. marked escapes `'` -> &#39; in plain text; CommonMark leaves `'` alone.
-  //      route through the canonical wikirefs escape, then relax just the quote.
-  //   3. marked keeps a paragraph's trailing spaces/tabs; CommonMark strips them.
-  const embedParagraph: ((this: unknown, token: unknown) => string | false) | undefined =
-    extension.renderer?.paragraph as ((this: unknown, token: unknown) => string | false) | undefined;
+  // the renderer seam conforms marked's output to the CommonMark passthrough wikirefs-spec pins
+  type ParagraphRenderer = (this: unknown, token: unknown) => string | false;
+  const embedParagraph: ParagraphRenderer | undefined = extension.renderer?.paragraph as ParagraphRenderer | undefined;
   extension.renderer = {
     ...(extension.renderer || {}),
+    // raw html passes through escaped as text
     html(token: any): string {
       return twine.escapeHTML(token.text);
     },
+    // plain text takes the wikirefs escape, with `'` left unescaped
     text(token: any): string | false {
       if (('tokens' in token && token.tokens) || token.escaped) { return false; } // default path
       return twine.escapeHTML(token.text).replace(/&#39;/g, '\'');
     },
+    // a paragraph's trailing spaces and tabs are stripped
     paragraph(this: any, token: any): string | false {
       const html: string | false = embedParagraph
-        ? embedParagraph.call(this, token)
-        : `<p>${this.parser.parseInline(token.tokens)}</p>\n`;
+                                 ? embedParagraph.call(this, token)
+                                 : `<p>${this.parser.parseInline(token.tokens)}</p>\n`;
       if (html === false) { return false; }
       return html.replace(/[ \t]+<\/p>\n$/, '</p>\n');
     },

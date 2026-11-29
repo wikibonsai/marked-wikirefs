@@ -6,6 +6,7 @@ import * as wikirefs from '@wikibonsai/wikirefs';
 import { WIKI } from './const';
 
 
+/** The wikilink extension: an inline tokenizer and renderer for `[[wikilinks]]`. */
 export function wikilinks(opts: any = {}): MarkedExtension {
   return {
     extensions: [
@@ -75,24 +76,23 @@ export function wikilinks(opts: any = {}): MarkedExtension {
                 break;
               }
             }
-            // valid file, invalid header: TWO anchors — a fragment-less valid file
-            // anchor (navigate) + an invalid header anchor carrying the full
-            // file#fragment href (the consumer's creation trigger). labels ride
-            // the file anchor.
+            // valid file, invalid header: two anchors. the file anchor drops the fragment and carries the
+            // label; the invalid header anchor carries the full file#fragment href (the consumer's creation trigger)
             let invalidHeader: boolean = false;
             if (header && header.length > 0
               && opts.resolveMkdnHeader && (opts.resolveMkdnHeader(filename, header) === false)) {
               invalidHeader = true;
             }
             // create link
-            // note-derived href + text -- escape at the render boundary (escapeHTML)
+            // note-derived href and text: escape at the render boundary (escapeHTML)
             const fullUrl: string = twine.escapeHTML((opts.baseUrl || '') + htmlHref);
             const fileUrl: string = invalidHeader
-              ? twine.escapeHTML((opts.baseUrl || '') + htmlHref.replace(/#.*$/, ''))
-              : fullUrl;
+                                  ? twine.escapeHTML((opts.baseUrl || '') + htmlHref.replace(/#.*$/, ''))
+                                  : fullUrl;
             let html: string = `<a class="${css}" href="${fileUrl}" data-href="${fileUrl}">${twine.escapeHTML(displayText)}</a>`;
             if (invalidHeader) {
-              html += `<a class="${cssNames.wiki || 'wiki'} ${cssNames.header || 'header'} ${cssNames.invalid || 'invalid'}" href="${fullUrl}" data-href="${fullUrl}">#${twine.escapeHTML(header as string)}</a>`;
+              const headerCss: string = `${cssNames.wiki || 'wiki'} ${cssNames.header || 'header'} ${cssNames.invalid || 'invalid'}`;
+              html += `<a class="${headerCss}" href="${fullUrl}" data-href="${fullUrl}">#${twine.escapeHTML(header as string)}</a>`;
             }
             // add metadata
             if (opts.addLink) {

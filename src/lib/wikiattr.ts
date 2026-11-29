@@ -3,9 +3,14 @@ import type { MarkedExtension } from 'marked';
 import * as twine from '@wikibonsai/twine-utils';
 import * as wikirefs from '@wikibonsai/wikirefs';
 
-import type { WikiRefsOptions, AttributeCollection } from './types';
+import type { WikiRefsOptions } from './types';
 
 
+interface AttributeCollection {
+  [attrtype: string]: string[];
+}
+
+/** The wikiattr extension: collects attr lines in preprocess and renders the attrbox in postprocess. */
 export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
 
   const attributeCollection: AttributeCollection = {};
@@ -35,18 +40,18 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
     // Render each attribute type and its values
     for (const attrType in attributeCollection) {
       attrboxHtml += '<div class="' + (cssNames.attrItem || 'attr-item') + '">\n';
-      // the attrtype's class rides the dt (dt = relation color, dd > a = target
-      // color, mirroring the graph) -- see wikirefs-spec
+      // the attrtype's class rides the dt (see wikirefs-spec)
       attrboxHtml += `<dt class="${(cssNames.reftype || 'reftype__') + twine.slugify(attrType)}">${twine.escapeHTML(attrType)}</dt>\n`;
 
       for (const filename of attributeCollection[attrType]) {
         const htmlHref: string | undefined = opts.resolveHtmlHref(filename);
-        const htmlText: string | undefined = opts.resolveHtmlText(filename) ? opts.resolveHtmlText(filename) : filename;
-        const doctype : string | undefined = opts.resolveDocType ? opts.resolveDocType(filename) : '';
+        const htmlText: string | undefined = opts.resolveHtmlText(filename) || filename;
+        const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(filename) : '';
         // invalid
         if (htmlHref === undefined) {
           const wikitext: string = filename || 'error';
-          attrboxHtml += `<dd><a class="${cssNames.attr || 'attr'} ${cssNames.wiki || 'wiki'} ${cssNames.invalid || 'invalid'}">${twine.escapeHTML(wikirefs.CONST.MARKER.OPEN + wikitext + wikirefs.CONST.MARKER.CLOSE)}</a></dd>\n`;
+          const css: string = `${cssNames.attr || 'attr'} ${cssNames.wiki || 'wiki'} ${cssNames.invalid || 'invalid'}`;
+          attrboxHtml += `<dd><a class="${css}">${twine.escapeHTML(wikirefs.CONST.MARKER.OPEN + wikitext + wikirefs.CONST.MARKER.CLOSE)}</a></dd>\n`;
 
         // valid
         } else {
@@ -55,14 +60,13 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
             cssClassArray.push(cssNames.attr || 'attr');
           }
           cssClassArray.push(cssNames.wiki || 'wiki');
-          // NO reftype__ here: the attrtype's class lives on the <dt> above --
-          // attr anchors carry structure + doctype only
+          // no reftype__ here: the attrtype's class lives on the dt above
           if (doctype) {
             const docTypeSlug: string = twine.slugify(doctype);
             cssClassArray.push((cssNames.doctype || 'doctype__') + docTypeSlug);
           }
           const css: string = cssClassArray.join(' ');
-          // note-derived href + text -- escape at the render boundary
+          // note-derived href and text: escape at the render boundary
           const url: string = twine.escapeHTML((opts.baseUrl || '') + htmlHref);
           attrboxHtml += `<dd><a class="${css}" href="${url}" data-href="${url}">${twine.escapeHTML(htmlText ?? filename)}</a></dd>\n`;
         }
@@ -151,9 +155,7 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
           delete attributeCollection[key];
         });
 
-        // normalize CRLF -> LF so wikiattr detection (mkdn-list items + the '\n'
-        // splits below) works on files saved with Windows line endings (marked does
-        // not normalize line endings before this hook).
+        // normalize CRLF to LF: marked does not normalize line endings before this hook
         markdown = markdown.replace(/\r\n/g, '\n');
 
         // Find all wikiattrs
@@ -199,13 +201,8 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
       },
 
       postprocess(html: string): string {
-        // enrich hand-off: a co-registered marked-caml renders wiki attr values as plain
-        // string spans — <span class="attr string">[[target]]</span> (the literal
-        // [[...]] text is the only wiki signal; a genuine string value is never
-        // exactly [[x]] since caml-mkdn resolves those as wiki). wikirefs owns
-        // resolution, so upgrade each to a resolved <a> (valid) or invalid <a>
-        // (zombie). NO reftype__ on the anchor: in the joint case caml owns the
-        // attrbox and the key's class rides the <dt> (key__). See caml-wikiref-handoff.
+        // a co-registered marked-caml renders wiki attr values as <span class="attr string">[[target]]</span>:
+        // upgrade each to a resolved or an invalid anchor. no reftype__ on it: the key rides caml's dt.
         const attr: string = opts.cssNames?.attr || 'attr';
         const wiki: string = opts.cssNames?.wiki || 'wiki';
         html = html.replace(
@@ -214,7 +211,8 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
             const href: string | undefined = opts.resolveHtmlHref(target);
             if (href === undefined) {
               // zombie -> invalid, keep the [[brackets]]
-              return `<a class="${attr} ${wiki} ${opts.cssNames?.invalid || 'invalid'}">${wikirefs.CONST.MARKER.OPEN}${target}${wikirefs.CONST.MARKER.CLOSE}</a>`;
+              return `<a class="${attr} ${wiki} ${opts.cssNames?.invalid || 'invalid'}">`
+                   +   `${wikirefs.CONST.MARKER.OPEN}${target}${wikirefs.CONST.MARKER.CLOSE}</a>`;
             }
             const text: string = opts.resolveHtmlText(target) || target;
             const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(target) : '';
@@ -232,8 +230,8 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
         const doRender: boolean = !!(opts.attrs && opts.attrs.render !== false);
 
         const result: string = (doRender && attrboxHtml && !hasAttrbox)
-          ? attrboxHtml + html
-          : html;
+                             ? attrboxHtml + html
+                             : html;
 
         // Clear collection after use so state does not leak between parses/tests
         Object.keys(attributeCollection).forEach((key) => {

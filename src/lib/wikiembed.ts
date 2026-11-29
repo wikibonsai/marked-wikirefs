@@ -1,3 +1,5 @@
+/** The wikiembed extension: inline detection, block hoisting, and async content fill. */
+
 import type { MarkedExtension, Tokens } from 'marked';
 
 import * as twine from '@wikibonsai/twine-utils';
@@ -15,13 +17,12 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
   const embedPlaceholders: Map<string, EmbedPlaceholder> = new Map();
   const cssNames: any = opts.cssNames || {};
 
-  // build the block HTML for a single embed (note -> <article>; media -> <figure>). the
-  // <article>/<figure> is BLOCK content and cannot live inside a <p>, so an embed is detected
-  // inline (below) and this block is HOISTED out of its paragraph by the paragraph renderer.
+  // one embed's block html (note: <article>; media: <figure>). block content cannot sit in a <p>,
+  // so the paragraph renderer below hoists it out of its paragraph.
   function renderEmbedBlock(filename: string, hText: string | undefined, label: string | undefined): string {
     let htmlHref: string | undefined = opts.resolveHtmlHref ? opts.resolveHtmlHref(filename) : '/' + filename;
     if (htmlHref && hText) { htmlHref = htmlHref + '#' + twine.slugify(hText); }
-    const htmlText: string = (opts.resolveHtmlText && opts.resolveHtmlText(filename)) ? opts.resolveHtmlText(filename) : filename;
+    const htmlText: string = (opts.resolveHtmlText && opts.resolveHtmlText(filename)) || filename;
     const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(filename) : '';
     const baseUrl: string = opts.baseUrl || '';
     // metadata
@@ -29,7 +30,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
 
     // media embed -> <figure class="embed-media"> (+ optional <figcaption> from |label)
     if (wikirefs.isMedia(filename)) {
-      // note-derived strings land in attributes/text -- escape at the render boundary
+      // note-derived strings land in attributes and text: escape at the render boundary
       const filenameSlug: string = twine.escapeHTML(filename.trim().toLowerCase().replace(/ /g, '-'));
       const mediaExt: string = twine.extname(filename).toLowerCase();
       const mime: string = twine.extname(filename).replace('.', '').toLowerCase();
@@ -39,7 +40,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
       if (mediaExt === twine.PDF_EXT) {
         const data: string = url;
         media = `<object class="${cssNames.embedPDF || 'embed-pdf'}" data="${data}" type="application/pdf">\n`
-              + `<a href="${data}">${filenameSlug}</a>\n`
+              +   `<a href="${data}">${filenameSlug}</a>\n`
               + '</object>';
       } else if (twine.AUDIO_EXTS.has(mediaExt)) {
         media = `<audio class="${cssNames.embedAudio || 'embed-audio'}" controls type="audio/${mime}"${src}></audio>`;
@@ -52,7 +53,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
       }
       const caption: string = (label !== undefined && label.length > 0) ? `<figcaption>${twine.escapeHTML(label)}</figcaption>\n` : '';
       return `<figure class="${cssNames.embedMedia || 'embed-media'}" src="${filenameSlug}" alt="${filenameSlug}">\n`
-           + `${media}\n${caption}</figure>\n`;
+           +   `${media}\n${caption}</figure>\n`;
     }
 
     // note (markdown) embed -> <article class="embed-wrapper">
@@ -60,7 +61,7 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     let html: string = `<article class="${cssNames.embedWrapper || 'embed-wrapper'}">\n`;
     // title
     html += `<div class="${cssNames.embedTitle || 'embed-title'}">\n`;
-    // note-derived href + text -- escape at the render boundary
+    // note-derived href and text: escape at the render boundary
     const url: string = htmlHref ? twine.escapeHTML(baseUrl + htmlHref) : '';
     const text: string = twine.escapeHTML(htmlText);
     if (htmlHref) {
@@ -81,9 +82,11 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     html += `<i class="${cssNames.linkIcon || 'link-icon'}"></i>\n</a>\n</div>\n`;
     // content (filled in postprocess)
     html += `<div class="${cssNames.embedContent || 'embed-content'}">\n`;
-    // no trailing \n after the placeholder — postprocess fills it with content normalized to
-    // exactly one trailing \n, so </div> sits on its own line with no spurious blank.
-    html += `<div id="${placeholderId}" class="embed-placeholder" data-filename="${twine.escapeHTML(filename)}"${hText !== undefined ? ` data-header="${twine.escapeHTML(hText)}"` : ''}>Loading content for '${twine.escapeHTML(filename)}'...</div>`;
+    // no trailing \n after the placeholder: postprocess fills it with content ending in exactly one \n
+    html += `<div id="${placeholderId}" class="embed-placeholder"`
+          +   ` data-filename="${twine.escapeHTML(filename)}"`
+          +   (hText !== undefined ? ` data-header="${twine.escapeHTML(hText)}"` : '')
+          +   `>Loading content for '${twine.escapeHTML(filename)}'...</div>`;
     html += '</div>\n';
     html += '</article>\n';
     embedPlaceholders.set(placeholderId, { filename, hText });
@@ -92,10 +95,8 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
 
   return {
     async: true,
-    // a single INLINE extension detects every embed (standalone or mid-text). the paragraph
-    // renderer (below) hoists it out to block level. (an inline extension is safe inside code
-    // spans — the codespan tokenizer consumes `![[x]]` before this can, since our tokenizer
-    // only matches at index 0.)
+    // a single inline extension detects every embed; the paragraph renderer hoists it to block level.
+    // (safe inside code spans: the codespan tokenizer consumes `![[x]]` first; this matches only at index 0)
     extensions: [
       {
         name: WIKI.EMBED,
@@ -116,17 +117,15 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
             label: match[3],
           };
         },
-        // fallback: an embed rendered outside a paragraph (e.g. a heading/list) still renders as
-        // the block. normally the paragraph renderer intercepts and hoists it.
+        // fallback for an embed outside a paragraph (heading, list): render the block in place
         renderer(token: Tokens.Generic): string {
           return renderEmbedBlock(token.filename, token.header, token.label);
         },
       },
     ],
     renderer: {
-      // hoist: a paragraph containing embed token(s) is split into sibling <p>s around each
-      // block embed. text runs are trimmed; empty/whitespace-only runs emit no <p> (so a
-      // STANDALONE embed collapses to just the block); punctuation-only runs get their own <p>.
+      // hoist: a paragraph with embed tokens splits into sibling <p>s around each block embed.
+      // text runs are trimmed; an empty run emits no <p>, so a standalone embed is just the block.
       paragraph(this: any, token: any): string {
         const toks: any[] = token.tokens || [];
         if (!toks.some((t: any) => t.type === WIKI.EMBED)) {
