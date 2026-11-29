@@ -132,7 +132,9 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
     paragraph(this: any, token: any): string | false {
       const html: string | false = embedParagraph
                                  ? embedParagraph.call(this, token)
-                                 : `<p>${this.parser.parseInline(token.tokens)}</p>\n`;
+                                 : '<p>'
+                                 +   this.parser.parseInline(token.tokens)
+                                 + '</p>\n';
       if (html === false) { return false; }
       return html.replace(/[ \t]+<\/p>\n$/, '</p>\n');
     },

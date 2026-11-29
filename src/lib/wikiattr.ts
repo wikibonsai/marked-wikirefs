@@ -41,7 +41,9 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
     for (const attrType in attributeCollection) {
       attrboxHtml += '<div class="' + (cssNames.attrItem || 'attr-item') + '">\n';
       // the attrtype's class rides the dt (see wikirefs-spec)
-      attrboxHtml += `<dt class="${(cssNames.reftype || 'reftype__') + twine.slugify(attrType)}">${twine.escapeHTML(attrType)}</dt>\n`;
+      attrboxHtml += `<dt class="${(cssNames.reftype || 'reftype__') + twine.slugify(attrType)}">`
+                   +   twine.escapeHTML(attrType)
+                   + '</dt>\n';
 
       for (const filename of attributeCollection[attrType]) {
         const htmlHref: string | undefined = opts.resolveHtmlHref(filename);
@@ -51,7 +53,11 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
         if (htmlHref === undefined) {
           const wikitext: string = filename || 'error';
           const css: string = `${cssNames.attr || 'attr'} ${cssNames.wiki || 'wiki'} ${cssNames.invalid || 'invalid'}`;
-          attrboxHtml += `<dd><a class="${css}">${twine.escapeHTML(wikirefs.CONST.MARKER.OPEN + wikitext + wikirefs.CONST.MARKER.CLOSE)}</a></dd>\n`;
+          attrboxHtml += '<dd>'
+                       +   `<a class="${css}">`
+                       +     twine.escapeHTML(wikirefs.CONST.MARKER.OPEN + wikitext + wikirefs.CONST.MARKER.CLOSE)
+                       +   '</a>'
+                       + '</dd>\n';
 
         // valid
         } else {
@@ -68,7 +74,11 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
           const css: string = cssClassArray.join(' ');
           // note-derived href and text: escape at the render boundary
           const url: string = twine.escapeHTML((opts.baseUrl || '') + htmlHref);
-          attrboxHtml += `<dd><a class="${css}" href="${url}" data-href="${url}">${twine.escapeHTML(htmlText ?? filename)}</a></dd>\n`;
+          attrboxHtml += '<dd>'
+                       +   `<a class="${css}" href="${url}" data-href="${url}">`
+                       +     twine.escapeHTML(htmlText ?? filename)
+                       +   '</a>'
+                       + '</dd>\n';
         }
       }
       attrboxHtml += '</div>\n';
@@ -181,11 +191,10 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
               original: matchText,
               replacement: '', // Replace with empty string
             });
-          } else {
-            // For invalid contexts, we won't modify the content at all
-            // This lets it be processed normally (e.g., as code, blockquote, etc.)
-            // No escaping needed - just leave it as is
           }
+          // For invalid contexts, we won't modify the content at all
+          // This lets it be processed normally (e.g., as code, blockquote, etc.)
+          // No escaping needed - just leave it as is
         }
         // Apply replacements in reverse order to not mess up positions
         replacements.sort((a, b) => b.start - a.start);
@@ -212,7 +221,8 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
             if (href === undefined) {
               // zombie -> invalid, keep the [[brackets]]
               return `<a class="${attr} ${wiki} ${opts.cssNames?.invalid || 'invalid'}">`
-                   +   `${wikirefs.CONST.MARKER.OPEN}${target}${wikirefs.CONST.MARKER.CLOSE}</a>`;
+                   +   wikirefs.CONST.MARKER.OPEN + target + wikirefs.CONST.MARKER.CLOSE
+                   + '</a>';
             }
             const text: string = opts.resolveHtmlText(target) || target;
             const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(target) : '';
@@ -221,7 +231,9 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
               css += ` ${opts.cssNames?.doctype || 'doctype__'}${twine.slugify(doctype)}`;
             }
             const url: string = (opts.baseUrl || '') + href;
-            return `<a class="${css}" href="${url}" data-href="${url}">${text}</a>`;
+            return `<a class="${css}" href="${url}" data-href="${url}">`
+                 +   text
+                 + '</a>';
           },
         );
         // Render attribute box

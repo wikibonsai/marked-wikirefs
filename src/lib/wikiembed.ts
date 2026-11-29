@@ -40,20 +40,30 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
       if (mediaExt === twine.PDF_EXT) {
         const data: string = url;
         media = `<object class="${cssNames.embedPDF || 'embed-pdf'}" data="${data}" type="application/pdf">\n`
-              +   `<a href="${data}">${filenameSlug}</a>\n`
+              +   `<a href="${data}">`
+              +     filenameSlug
+              +   '</a>\n'
               + '</object>';
       } else if (twine.AUDIO_EXTS.has(mediaExt)) {
-        media = `<audio class="${cssNames.embedAudio || 'embed-audio'}" controls type="audio/${mime}"${src}></audio>`;
+        media = `<audio class="${cssNames.embedAudio || 'embed-audio'}" controls type="audio/${mime}"${src}>`
+              + '</audio>';
       } else if (twine.IMAGE_EXTS.has(mediaExt)) {
         media = `<img class="${cssNames.embedImage || 'embed-image'}"${src} alt="${filenameSlug}">`;
       } else if (twine.VIDEO_EXTS.has(mediaExt)) {
-        media = `<video class="${cssNames.embedVideo || 'embed-video'}" controls type="video/${mime}"${src}></video>`;
+        media = `<video class="${cssNames.embedVideo || 'embed-video'}" controls type="video/${mime}"${src}>`
+              + '</video>';
       } else {
         media = 'media error';
       }
-      const caption: string = (label !== undefined && label.length > 0) ? `<figcaption>${twine.escapeHTML(label)}</figcaption>\n` : '';
+      const caption: string = (label !== undefined && label.length > 0)
+                            ? '<figcaption>'
+                            +   twine.escapeHTML(label)
+                            + '</figcaption>\n'
+                            : '';
       return `<figure class="${cssNames.embedMedia || 'embed-media'}" src="${filenameSlug}" alt="${filenameSlug}">\n`
-           +   `${media}\n${caption}</figure>\n`;
+           +   media + '\n'
+           +   caption
+           + '</figure>\n';
     }
 
     // note (markdown) embed -> <article class="embed-wrapper">
@@ -67,9 +77,13 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     if (htmlHref) {
       const css: string[] = [ cssNames.wiki || 'wiki', cssNames.embed || 'embed' ];
       if (doctype) { css.push((cssNames.doctype || 'doctype__') + twine.slugify(doctype)); }
-      html += `<a class="${css.join(' ')}" href="${url}" data-href="${url}">\n${text}\n</a>\n`;
+      html += `<a class="${css.join(' ')}" href="${url}" data-href="${url}">\n`
+            +   text + '\n'
+            + '</a>\n';
     } else {
-      html += `<a class="${cssNames.wiki || 'wiki'} ${cssNames.embed || 'embed'} ${cssNames.invalid || 'invalid'}">\n${text}\n</a>\n`;
+      html += `<a class="${cssNames.wiki || 'wiki'} ${cssNames.embed || 'embed'} ${cssNames.invalid || 'invalid'}">\n`
+            +   text + '\n'
+            + '</a>\n';
     }
     html += '</div>\n';
     // link
@@ -79,14 +93,18 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     } else {
       html += `<a class="${cssNames.embedLinkIcon || 'embed-link-icon'} ${cssNames.invalid || 'invalid'}">\n`;
     }
-    html += `<i class="${cssNames.linkIcon || 'link-icon'}"></i>\n</a>\n</div>\n`;
+    html += `<i class="${cssNames.linkIcon || 'link-icon'}">`
+          + '</i>\n'
+          + '</a>\n'
+          + '</div>\n';
     // content (filled in postprocess)
     html += `<div class="${cssNames.embedContent || 'embed-content'}">\n`;
     // no trailing \n after the placeholder: postprocess fills it with content ending in exactly one \n
     html += `<div id="${placeholderId}" class="embed-placeholder"`
           +   ` data-filename="${twine.escapeHTML(filename)}"`
-          +   (hText !== undefined ? ` data-header="${twine.escapeHTML(hText)}"` : '')
-          +   `>Loading content for '${twine.escapeHTML(filename)}'...</div>`;
+          +   (hText !== undefined ? ` data-header="${twine.escapeHTML(hText)}"` : '') + '>'
+          +     'Loading content for \'' + twine.escapeHTML(filename) + '\'...'
+          + '</div>';
     html += '</div>\n';
     html += '</article>\n';
     embedPlaceholders.set(placeholderId, { filename, hText });
@@ -129,14 +147,20 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
       paragraph(this: any, token: any): string {
         const toks: any[] = token.tokens || [];
         if (!toks.some((t: any) => t.type === WIKI.EMBED)) {
-          return `<p>${this.parser.parseInline(toks)}</p>\n`;
+          return '<p>'
+               +   this.parser.parseInline(toks)
+               + '</p>\n';
         }
         let out: string = '';
         let run: any[] = [];
         const flush = (): void => {
           if (run.length > 0) {
             const inner: string = this.parser.parseInline(run).trim();
-            if (inner.length > 0) { out += `<p>${inner}</p>\n`; }
+            if (inner.length > 0) {
+              out += '<p>'
+                   +   inner
+                   + '</p>\n';
+            }
             run = [];
           }
         };
