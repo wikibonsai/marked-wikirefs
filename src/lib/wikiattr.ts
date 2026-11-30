@@ -224,13 +224,16 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
                    +   wikirefs.CONST.MARKER.OPEN + target + wikirefs.CONST.MARKER.CLOSE
                    + '</a>';
             }
-            const text: string = opts.resolveHtmlText(target) || target;
+            // resolver output is note-derived: escape it at the render boundary. the target
+            // fallback is already escaped text from marked-caml's span
+            const resolved: string | undefined = opts.resolveHtmlText(target);
+            const text: string = resolved ? twine.escapeHTML(resolved) : target;
             const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(target) : '';
             let css: string = `${attr} ${wiki}`;
             if (doctype) {
               css += ` ${opts.cssNames?.doctype || 'doctype__'}${twine.slugify(doctype)}`;
             }
-            const url: string = (opts.baseUrl || '') + href;
+            const url: string = twine.escapeHTML((opts.baseUrl || '') + href);
             return `<a class="${css}" href="${url}" data-href="${url}">`
                  +   text
                  + '</a>';

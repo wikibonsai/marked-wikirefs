@@ -71,17 +71,13 @@ describe('unit; wikiattrs; caml wiki string span upgrade', () => {
     expd: '<span class="attr string">[[real-note]]</span>',
   }));
 
-  // bug: resolveHtmlText returning 'Q&A <x>' for a resolved span.
-  // expected text 'Q&amp;A &lt;x&gt;', as the attrbox and wikilink renderers escape it. actual: 'Q&A <x>' unescaped.
-  it.skip('a resolved text with html-significant characters is escaped', testSpan({
+  it('a resolved text with html-significant characters is escaped', testSpan({
     opts: { resolveHtmlText: (): string => 'Q&A <x>' },
     html: '<span class="attr string">[[real-note]]</span>',
     expd: '<a class="attr wiki" href="/real-note" data-href="/real-note">Q&amp;A &lt;x&gt;</a>',
   }));
 
-  // bug: resolveHtmlHref returning '/a"b' for a resolved span.
-  // expected href '/a&quot;b', as the attrbox and wikilink renderers escape it. actual: '/a"b', which closes the attribute.
-  it.skip('a resolved href with a quote is escaped', testSpan({
+  it('a resolved href with a quote is escaped', testSpan({
     opts: { resolveHtmlHref: (): string => '/a"b' },
     html: '<span class="attr string">[[real-note]]</span>',
     expd: '<a class="attr wiki" href="/a&quot;b" data-href="/a&quot;b">Title real-note</a>',
