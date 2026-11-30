@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+
 import { defu } from 'defu';
 import { Marked } from 'marked';
 import markedFootnote from 'marked-footnote';
@@ -11,19 +13,24 @@ import wikirefsExtension from '../src';
 import type { WikiRefsOptions } from '../src/lib/types';
 
 
-// shared render-test setup. wikirefs stands alone here — caml is not co-registered
+// shared render-test setup. wikirefs stands alone here; caml is not co-registered
 // (caml + wikirefs interop is tested from the caml side, in marked-caml). the embed
-// resolver, expected-html overrides, and run() helper live here.
+// resolver and the exact-html runner live here.
 
-export type MdFn = ((src: string) => Promise<string>) & { parse: (src: string, opt?: unknown) => Promise<string> };
+export type MdFn = ((src: string) => Promise<string>) & {
+  parse: (src: string, opt?: unknown) => Promise<string>,
+};
 
 // build a marked pipeline. async (wikirefs' embed hook). the embed resolver recursively
 // renders fixture content w/ cycle detection + header extraction. `extraOpts` layers a
 // per-case opts override ON TOP of the render-only mock base (defu: extraOpts wins), so
 // config cases can flip toggles / swap resolvers / rename css classes off one shared base.
-export function buildMd(extraOpts: Partial<WikiRefsOptions> = {}, ctxOpts?: { docTypes?: boolean }): MdFn {
+export function buildMd(
+  extraOpts: Partial<WikiRefsOptions> = {},
+  ctxOpts?: { docTypes?: boolean },
+): MdFn {
   let cycleStack: string[] = [];
-  // eslint-disable-next-line prefer-const -- forward-referenced by the embed resolver closure below, assigned after the pipeline is built
+  // eslint-disable-next-line prefer-const -- the embed resolver closure below forward-references `md`
   let md: MdFn;
   // doctype resolution is opt-in (wikiDocTypeCases) — the main suites run without it
   const { resolveDocType, ...sharedBase } = makeMockOptsForRenderOnly();
@@ -31,7 +38,10 @@ export function buildMd(extraOpts: Partial<WikiRefsOptions> = {}, ctxOpts?: { do
     ...sharedBase,
     ...(ctxOpts?.docTypes ? { resolveDocType } : {}),
     // note: it ain't pretty, but it gets the job done...
-    resolveEmbedContent: async function(filename: string, hText?: string | undefined): Promise<string | undefined> {
+    resolveEmbedContent: async function(
+      filename: string,
+      hText?: string | undefined,
+    ): Promise<string | undefined> {
       // markdown-only
       if (wikirefs.isMedia(filename)) { return; }
       // cycle detection
@@ -49,7 +59,7 @@ export function buildMd(extraOpts: Partial<WikiRefsOptions> = {}, ctxOpts?: { do
       let mkdnContent: string | undefined = fakeFile ? fakeFile.content : undefined;
       // section extraction via header
       if (mkdnContent && hText && hText.trim().length > 0) {
-        const section: string | undefined = twine.getHeaderSection(mkdnContent, hText);
+        const section: string | undefined = twine.getHeaderSection(hText, mkdnContent);
         if (section !== undefined) {
           mkdnContent = section;
         } else {
@@ -79,3 +89,15 @@ export function buildMd(extraOpts: Partial<WikiRefsOptions> = {}, ctxOpts?: { do
   md.parse = (src: string, opt?: unknown) => instance.parse(src, opt as never);
   return md;
 }
+
+export interface RenderCase {
+  opts?: Partial<WikiRefsOptions>;   // plugin options layered over the mock base
+  mkdn: string;                      // markdown input
+  html: string;                      // expected html output, asserted in full
+}
+
+// the exact-html runner: a fresh pipeline per case, `opts` layered over the render-only mock base
+export const testRender = (params: RenderCase) => async (): Promise<void> => {
+  const actlHtml: string = await buildMd(params.opts)(params.mkdn);
+  assert.strictEqual(actlHtml, params.html);
+};

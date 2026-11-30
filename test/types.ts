@@ -1,4 +1,4 @@
-import { WikiRefsOptions } from '../src/util/types';
+import { WikiRefsOptions } from '../src/lib/types';
 
 
 export interface TestCase {

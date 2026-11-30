@@ -30,7 +30,7 @@ describe('marked-wikirefs: resolve caml wiki string spans', () => {
     assert.ok(out.includes('<a '), 'upgraded to an anchor');
     assert.ok(out.includes('href="/real-note"'), 'resolved href');
     assert.ok(out.includes('data-href="/real-note"'), 'resolved data-href');
-    assert.ok(out.includes('class="attr wiki"'), 'structure only -- key__/reftype__ live on the dt');
+    assert.ok(out.includes('class="attr wiki"'), 'structure only: key__/reftype__ live on the dt');
     assert.ok(!out.includes('[[real-note]]'), 'brackets removed on resolve');
   });
 
