@@ -1,4 +1,4 @@
-import type { WikiRefsOptions } from '../src/lib/types';
+import type { WikiRefsOptions } from '../../src/lib/types';
 
 import { testRender } from './setup';
 

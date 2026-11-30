@@ -9,7 +9,7 @@
 
 import assert from 'node:assert/strict';
 
-import { wikiattrs } from '../src/lib/wikiattr';
+import { wikiattrs } from '../../src/lib/wikiattr';
 
 describe('marked-wikirefs: resolve caml wiki string spans', () => {
 

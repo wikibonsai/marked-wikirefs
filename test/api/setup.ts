@@ -9,8 +9,8 @@ import * as wikirefs from '@wikibonsai/wikirefs';
 import type { TestFileData } from '@wikibonsai/wikirefs-spec';
 import { fileDataMap, makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
-import wikirefsExtension from '../src';
-import type { WikiRefsOptions } from '../src/lib/types';
+import wikirefsExtension from '../../src';
+import type { WikiRefsOptions } from '../../src/lib/types';
 
 
 // shared render-test setup. wikirefs stands alone here; caml is not co-registered

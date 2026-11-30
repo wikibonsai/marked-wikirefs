@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import * as kernel from '@wikibonsai/kernel-contract';
 
-import { WIKI } from '../src/lib/const';
+import { WIKI } from '../../src/lib/const';
 
 
 // conformance guard: marked-wikirefs keeps its own vocab consts + asserts they align
