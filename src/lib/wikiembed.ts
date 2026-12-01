@@ -190,13 +190,17 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
           if (!placeholderRegex.test(processedHtml)) {
             continue;
           }
+          let embedContent: string | undefined;
           try {
-            const embedContent: string | undefined = await opts.resolveEmbedContent(filename, hText);
-            const filled: string = (embedContent ? embedContent : errorString).replace(/\n+$/, '') + '\n';
-            processedHtml = processedHtml.replace(placeholderRegex, () => filled);
-          } catch {
-            processedHtml = processedHtml.replace(placeholderRegex, () => errorString.replace(/\n+$/, '') + '\n');
+            embedContent = await opts.resolveEmbedContent(filename, hText);
+          } catch (e) {
+            const embed: string = '![[' + filename + (hText ? '#' + hText : '') + ']]';
+            const message: string = `resolveEmbedContent failed for ${embed}: ${twine.errMsg(e)}`;
+            throw new Error(message, { cause: e });
           }
+          const filled: string = (embedContent ? embedContent : errorString).replace(/\n+$/, '')
+                               + '\n';
+          processedHtml = processedHtml.replace(placeholderRegex, () => filled);
         }
         return processedHtml;
       },

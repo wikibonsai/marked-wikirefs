@@ -1,4 +1,4 @@
-import { testContract, testInstance } from './setup';
+import { testContract, testContractRejects, testInstance } from './setup';
 
 
 describe('contract; wikiembed', () => {
@@ -107,24 +107,10 @@ describe('contract; wikiembed', () => {
 
   context('error', () => {
 
-    it('a rejecting content resolver renders the error content', testContract({
+    it('a rejecting content resolver rejects the parse, naming the embed', testContractRejects({
       opts: { resolveEmbedContent: (): Promise<string | undefined> => Promise.reject(new Error('unreadable')) },
       mkdn: '![[my-note]]\n',
-      html: '<article class="embed-wrapper">\n'
-          +   '<div class="embed-title">\n'
-          +     '<a class="wiki embed" href="/my-note" data-href="/my-note">\n'
-          +       'my note\n'
-          +     '</a>\n'
-          +   '</div>\n'
-          +   '<div class="embed-link">\n'
-          +     '<a class="embed-link-icon" href="/my-note" data-href="/my-note">\n'
-          +       '<i class="link-icon"></i>\n'
-          +     '</a>\n'
-          +   '</div>\n'
-          +   '<div class="embed-content">\n'
-          +     'Error: Content not found for \'my-note\'\n'
-          +   '</div>\n'
-          + '</article>\n',
+      message: /^Error: resolveEmbedContent failed for !\[\[my-note\]\]: unreadable$/m,
     }));
 
     it('a content resolver that finds nothing renders the custom error content', testContract({

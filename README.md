@@ -228,6 +228,8 @@ Invoked for each wikiembed (`![[fname]]` or `![[fname#section]]`) during the asy
 
 Be sure to handle self-references and cycles when re-using the same marked instance to render embedded content.
 
+Return `undefined` when the target has no content: the embed then renders `embeds.errorContent` plus the quoted filename. A resolver that throws or rejects fails the parse: the parse rejects with an `Error` naming the embed as written (`resolveEmbedContent failed for ![[fname#section]]: <the resolver's message>`), with the resolver's error as its `cause`.
+
 ### `resolveHtmlHref: (fname: string) => string | undefined`
 
 Returns the URL for a wikilink or wikiembed target. Receives only the **filename** (no `#fragment`); the extension appends the fragment when the user wrote `[[fname#section]]` or `![[fname#section]]`. Return `undefined` if the file doesn’t exist (the ref will render as invalid).
