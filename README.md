@@ -73,46 +73,29 @@ The extension builds one marked extension per construct and merges them into a s
 ```mermaid
 %% wb:diagram system
 %% wb:unbound consumers
-%% wb:pkg wikirefs = wikirefs
-%% wb:pkg twine = twine-utils
 %% wb:role blue = stateless compute
 %% wb:role purple = owns state
-flowchart BT
-    consumers["<b>consumers</b><br/>own the marked instance"]
-
-    extension["<b>extension</b><br/>merges the rules the options enable and chains their hooks<br/>owns: the option defaults and the html, text, and paragraph renderer seam<hr/><i>src/index.ts, src/lib/types.ts, src/lib/const.ts</i>"]
-
+flowchart TB
     subgraph rules[" "]
         wikiattr["<b>wikiattr</b><br/>preprocess hook collects attr lines, postprocess hook renders the attrbox<br/>owns: the per-render attr collection<hr/><i>src/lib/wikiattr.ts</i>"]
         wikilink["<b>wikilink</b><br/>inline tokenizer and anchor renderer<br/>owns: nothing<hr/><i>src/lib/wikilink.ts</i>"]
         wikiembed["<b>wikiembed</b><br/>inline tokenizer, paragraph hoist, and async postprocess content fill<br/>owns: the per-render embed placeholders<hr/><i>src/lib/wikiembed.ts</i>"]
     end
 
-    wikirefs["<b>wikirefs</b><br/>the wikiref grammar"]
-    twine["<b>twine-utils</b><br/>slugs and html escaping"]
+    extension["<b>extension</b><br/>merges the rules the options enable and chains their hooks<br/>owns: the option defaults and the html, text, and paragraph renderer seam<hr/><i>src/index.ts, src/lib/types.ts, src/lib/const.ts</i>"]
 
-    consumers -->|"options"| extension
-    extension -->|"options"| wikiattr
-    extension -->|"options"| wikilink
-    extension -->|"options"| wikiembed
-    consumers -->|"markdown"| rules
-    rules -->|"html, metadata calls"| consumers
+    consumers["<b>consumers</b><br/>own the marked instance"]
 
-    wikiattr -.-> wikirefs
-    wikilink -.-> wikirefs
-    wikiembed -.-> wikirefs
-    extension -.-> wikirefs
-    wikiattr -.-> twine
-    wikilink -.-> twine
-    wikiembed -.-> twine
-    extension -.-> twine
+    wikiattr -.->|"options"| extension
+    wikilink -.->|"options"| extension
+    wikiembed -.->|"options"| extension
+    extension -.->|"options"| consumers
+    rules -.->|"markdown in; html, metadata calls out"| consumers
 
     style rules stroke:#5a8fd6,stroke-width:2px,fill:none
     style wikiattr stroke:#9b7fc7,stroke-width:2px,fill:none
     style wikiembed stroke:#9b7fc7,stroke-width:2px,fill:none
     style consumers stroke-dasharray:6 4,fill:none
-    style wikirefs stroke-dasharray:6 4,fill:none
-    style twine stroke-dasharray:6 4,fill:none
 ```
 
 ## Option recommendations
