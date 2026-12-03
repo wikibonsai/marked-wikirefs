@@ -13,11 +13,11 @@ describe('kernel-contract conformation', () => {
   describe('WIKI (construct kinds: marked extension names / token types)', () => {
 
     it('WIKI.LINK', () => {
-      assert.strictEqual(WIKI.LINK, kernel.TERM.CONCRETE.WIKI.LINK);
+      assert.strictEqual(WIKI.LINK, kernel.TERM.SOURCE.WIKI.LINK);
     });
 
     it('WIKI.EMBED', () => {
-      assert.strictEqual(WIKI.EMBED, kernel.TERM.CONCRETE.WIKI.EMBED);
+      assert.strictEqual(WIKI.EMBED, kernel.TERM.SOURCE.WIKI.EMBED);
     });
 
   });
