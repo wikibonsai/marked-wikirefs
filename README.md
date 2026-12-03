@@ -86,11 +86,11 @@ flowchart TB
 
     consumers["<b>consumers</b><br/>own the marked instance"]
 
-    wikiattr -.->|"options"| extension
-    wikilink -.->|"options"| extension
-    wikiembed -.->|"options"| extension
+    wikiattr -.->|"merged options in, MarkedExtension out"| extension
+    wikilink -.->|"merged options in, MarkedExtension out"| extension
+    wikiembed -.->|"merged options in, MarkedExtension out"| extension
     extension -.->|"options in, MarkedExtension out"| consumers
-    rules -.->|"markdown in, html, metadata calls out"| consumers
+    rules -.->|"markdown in, html and metadata out"| consumers
 
     style rules stroke:#5a8fd6,stroke-width:2px,fill:none
     style wikiattr stroke:#9b7fc7,stroke-width:2px,fill:none
