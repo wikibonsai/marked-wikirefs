@@ -89,8 +89,8 @@ flowchart TB
     wikiattr -.->|"options"| extension
     wikilink -.->|"options"| extension
     wikiembed -.->|"options"| extension
-    extension -.->|"options"| consumers
-    rules -.->|"markdown in; html, metadata calls out"| consumers
+    extension -.->|"options in, MarkedExtension out"| consumers
+    rules -.->|"markdown in, html, metadata calls out"| consumers
 
     style rules stroke:#5a8fd6,stroke-width:2px,fill:none
     style wikiattr stroke:#9b7fc7,stroke-width:2px,fill:none
