@@ -10,7 +10,9 @@ interface AttributeCollection {
   [attrtype: string]: string[];
 }
 
-/** The wikiattr extension: collects attr lines in preprocess and renders the attrbox in postprocess. */
+/**
+ * the wikiattr extension: collects attr lines in preprocess and renders the attrbox in postprocess
+ */
 export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
 
   const attributeCollection: AttributeCollection = {};

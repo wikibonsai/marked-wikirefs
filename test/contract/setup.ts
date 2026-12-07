@@ -13,7 +13,7 @@ export interface ContractCase {
   html: string;              // expected html output, asserted in full
 }
 
-// a fresh Marked instance per case with only the extension registered
+/** a fresh Marked instance per case with only the extension registered */
 export const testContract = (params: ContractCase) => async (): Promise<void> => {
   const marked: Marked = new Marked();
   marked.use(wikirefsExtension(params.opts));
@@ -27,7 +27,7 @@ export interface RejectCase {
   message: RegExp;           // the rejection as a string (`Error: <message>`)
 }
 
-// a fresh Marked instance per case with only the extension registered; the parse rejects
+/** a fresh Marked instance per case with only the extension registered; the parse rejects */
 export const testContractRejects = (params: RejectCase) => async (): Promise<void> => {
   const marked: Marked = new Marked();
   marked.use(wikirefsExtension(params.opts));
@@ -41,7 +41,7 @@ export interface InstanceCase {
   html: string[];            // expected html per document, asserted in full
 }
 
-// one Marked instance shared by every document of the case
+/** one Marked instance shared by every document of the case */
 export const testInstance = (params: InstanceCase) => async (): Promise<void> => {
   const marked: Marked = new Marked();
   marked.use(wikirefsExtension(params.opts));

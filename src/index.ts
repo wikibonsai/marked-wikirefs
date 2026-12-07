@@ -1,4 +1,4 @@
-/** The marked extension: parses wikiattrs, wikilinks, and wikiembeds into wiki html. */
+/** the marked extension: parses wikiattrs, wikilinks, and wikiembeds into wiki html */
 
 import type { MarkedExtension } from 'marked';
 import { defu } from 'defu';
@@ -12,6 +12,7 @@ import { wikilinks } from './lib/wikilink';
 import { wikiembeds } from './lib/wikiembed';
 
 
+/** the extension with `opts` layered over the defaults: an option left out takes its default */
 export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): MarkedExtension {
   // defaults
   const defaults: WikiRefsOptions = {

@@ -1,4 +1,4 @@
-/** The wikiembed extension: inline detection, block hoisting, and async content fill. */
+/** the wikiembed extension: inline detection, block hoisting, and async content fill */
 
 import type { MarkedExtension, Tokens } from 'marked';
 

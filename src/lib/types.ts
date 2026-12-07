@@ -1,11 +1,11 @@
-/** Option types for the marked-wikirefs extension. */
+/** option types for the marked-wikirefs extension */
 
 export interface WikiRefsOptions {
   // render functions    // function declaration expectations below...
   resolveHtmlText: (fname: string) => string | undefined;
   resolveHtmlHref: (fname: string) => string | undefined;
   resolveDocType?: (fname: string) => string | undefined;
-  // false = valid file, invalid header; true or undefined = render the link unchanged
+  /** false = valid file, invalid header; true or undefined = render the link unchanged */
   resolveMkdnHeader?: (fname: string, header: string) => boolean | undefined;
   resolveEmbedContent?: (fname: string, hText?: string | undefined) => Promise<string | undefined>;
   // metadata functions

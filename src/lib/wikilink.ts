@@ -6,7 +6,7 @@ import * as wikirefs from '@wikibonsai/wikirefs';
 import { WIKI } from './const';
 
 
-/** The wikilink extension: an inline tokenizer and renderer for `[[wikilinks]]`. */
+/** the wikilink extension: an inline tokenizer and renderer for `[[wikilinks]]` */
 export function wikilinks(opts: any = {}): MarkedExtension {
   return {
     extensions: [

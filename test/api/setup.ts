@@ -96,7 +96,9 @@ export interface RenderCase {
   html: string;                      // expected html output, asserted in full
 }
 
-// the exact-html runner: a fresh pipeline per case, `opts` layered over the render-only mock base
+/**
+ * the exact-html runner: a fresh pipeline per case, `opts` layered over the render-only mock base
+ */
 export const testRender = (params: RenderCase) => async (): Promise<void> => {
   const actlHtml: string = await buildMd(params.opts)(params.mkdn);
   assert.strictEqual(actlHtml, params.html);
@@ -109,7 +111,9 @@ export interface RejectCase {
   cause: string;                     // what it wraps: an Error's message, or the thrown value
 }
 
-// the rejection runner: a fresh pipeline per case, `opts` layered over the render-only mock base
+/**
+ * the rejection runner: a fresh pipeline per case, `opts` layered over the render-only mock base
+ */
 export const testRenderRejects = (params: RejectCase) => async (): Promise<void> => {
   await assert.rejects(
     async (): Promise<string> => buildMd(params.opts)(params.mkdn),
