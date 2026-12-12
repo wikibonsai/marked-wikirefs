@@ -13,6 +13,19 @@ export interface ContractCase {
   html: string;              // expected html output, asserted in full
 }
 
+export interface RejectCase {
+  opts?: ExtensionOptions;   // extension options; the defaults fill the rest
+  mkdn: string;              // markdown input
+  message: RegExp;           // the rejection as a string (`Error: <message>`)
+}
+
+export interface InstanceCase {
+  opts?: ExtensionOptions;   // extension options; the defaults fill the rest
+  concurrent: boolean;       // parse every document at once, or one after another
+  mkdn: string[];            // markdown documents, parsed by one Marked instance
+  html: string[];            // expected html per document, asserted in full
+}
+
 /** a fresh Marked instance per case with only the extension registered */
 export const testContract = (params: ContractCase) => async (): Promise<void> => {
   const marked: Marked = new Marked();
@@ -21,25 +34,12 @@ export const testContract = (params: ContractCase) => async (): Promise<void> =>
   assert.strictEqual(actlHtml, params.html);
 };
 
-export interface RejectCase {
-  opts?: ExtensionOptions;   // extension options; the defaults fill the rest
-  mkdn: string;              // markdown input
-  message: RegExp;           // the rejection as a string (`Error: <message>`)
-}
-
 /** a fresh Marked instance per case with only the extension registered; the parse rejects */
 export const testContractRejects = (params: RejectCase) => async (): Promise<void> => {
   const marked: Marked = new Marked();
   marked.use(wikirefsExtension(params.opts));
   await assert.rejects(async (): Promise<string> => marked.parse(params.mkdn), params.message);
 };
-
-export interface InstanceCase {
-  opts?: ExtensionOptions;   // extension options; the defaults fill the rest
-  concurrent: boolean;       // parse every document at once, or one after another
-  mkdn: string[];            // markdown documents, parsed by one Marked instance
-  html: string[];            // expected html per document, asserted in full
-}
 
 /** one Marked instance shared by every document of the case */
 export const testInstance = (params: InstanceCase) => async (): Promise<void> => {

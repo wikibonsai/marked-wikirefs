@@ -21,6 +21,19 @@ export type MdFn = ((src: string) => Promise<string>) & {
   parse: (src: string, opt?: unknown) => Promise<string>,
 };
 
+export interface RenderCase {
+  opts?: Partial<WikiRefsOptions>;   // plugin options layered over the mock base
+  mkdn: string;                      // markdown input
+  html: string;                      // expected html output, asserted in full
+}
+
+export interface RejectCase {
+  opts?: Partial<WikiRefsOptions>;   // plugin options layered over the mock base
+  mkdn: string;                      // markdown input
+  message: RegExp;                   // the rejection's message
+  cause: string;                     // what it wraps: an Error's message, or the thrown value
+}
+
 // build a marked pipeline. async (wikirefs' embed hook). the embed resolver recursively
 // renders fixture content w/ cycle detection + header extraction. `extraOpts` layers a
 // per-case opts override ON TOP of the render-only mock base (defu: extraOpts wins), so
@@ -93,12 +106,6 @@ export function buildMd(
   return md;
 }
 
-export interface RenderCase {
-  opts?: Partial<WikiRefsOptions>;   // plugin options layered over the mock base
-  mkdn: string;                      // markdown input
-  html: string;                      // expected html output, asserted in full
-}
-
 /**
  * the exact-html runner: a fresh pipeline per case, `opts` layered over the render-only mock base
  */
@@ -106,13 +113,6 @@ export const testRender = (params: RenderCase) => async (): Promise<void> => {
   const actlHtml: string = await buildMd(params.opts)(params.mkdn);
   assert.strictEqual(actlHtml, params.html);
 };
-
-export interface RejectCase {
-  opts?: Partial<WikiRefsOptions>;   // plugin options layered over the mock base
-  mkdn: string;                      // markdown input
-  message: RegExp;                   // the rejection's message
-  cause: string;                     // what it wraps: an Error's message, or the thrown value
-}
 
 /**
  * the rejection runner: a fresh pipeline per case, `opts` layered over the render-only mock base
