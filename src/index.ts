@@ -6,14 +6,14 @@ import { defu } from 'defu';
 import * as twine from '@wikibonsai/twine-utils';
 import * as wikirefs from '@wikibonsai/wikirefs';
 
-import type { WikiRefsOptions } from './lib/types';
+import type { WikiRefsOptions, WikiRefsOptionOverrides } from './lib/types';
 import { wikiattrs } from './lib/wikiattr';
 import { wikilinks } from './lib/wikilink';
 import { wikiembeds } from './lib/wikiembed';
 
 
 /** the extension with `opts` layered over the defaults: an option left out takes its default */
-export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): MarkedExtension {
+export default function wikirefsExtension(opts: WikiRefsOptionOverrides = {}): MarkedExtension {
   // defaults
   const defaults: WikiRefsOptions = {
     resolveHtmlText: (fname: string) => fname.replace(/-/g, ' '),
