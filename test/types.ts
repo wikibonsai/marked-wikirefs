@@ -2,7 +2,8 @@ import { WikiRefsOptions } from '../src/lib/types';
 
 
 export interface TestCase {
-  descr: string,               // test name — a terse tree-of-terms leaf (sits under the run() group)
+  // test name: a terse tree-of-terms leaf (sits under the run() group)
+  descr: string,
   error?: boolean,             // test reflects an error state
   opts?: Partial<WikiRefsOptions>, // plugin options
   mkdn: string,                // markdown input
