@@ -118,7 +118,12 @@ describe('contract; wikiattr', () => {
     // the attr collection is shared per instance, and the second parse clears it.
     it.skip('one instance renders concurrent documents each with its own attrbox', testInstance({
       concurrent: true,
-      mkdn: [':attrtype::[[my-note]]\n\nfirst\n', 'second\n'],
+      mkdn: [
+        ':attrtype::[[my-note]]\n'
+      + '\n'
+      + 'first\n',
+        'second\n',
+      ],
       html: [
         '<aside class="attrbox">\n'
       +   '<dl>\n'

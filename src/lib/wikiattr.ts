@@ -86,7 +86,8 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
       attrboxHtml += '</div>\n';
     }
 
-    attrboxHtml += '</dl>\n</aside>\n';
+    attrboxHtml += '</dl>\n'
+                 + '</aside>\n';
     return attrboxHtml;
   }
 
