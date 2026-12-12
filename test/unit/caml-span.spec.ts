@@ -14,7 +14,8 @@ interface SpanCase {
 
 const BASE: WikiRefsOptions = {
   attrs: { enable: true, render: true },
-  resolveHtmlHref: (fname: string): string | undefined => fname.startsWith('zombie') ? undefined : '/' + fname,
+  resolveHtmlHref: (fname: string): string | undefined =>
+    fname.startsWith('zombie') ? undefined : '/' + fname,
   resolveHtmlText: (fname: string): string | undefined => 'Title ' + fname,
 };
 
@@ -28,13 +29,15 @@ describe('unit; wikiattrs; caml wiki string span upgrade', () => {
 
   it('a resolved span becomes an attr anchor', testSpan({
     html: '<dd><span class="attr string">[[real-note]]</span></dd>',
-    expd: '<dd><a class="attr wiki" href="/real-note" data-href="/real-note">Title real-note</a></dd>',
+    expd:
+      '<dd><a class="attr wiki" href="/real-note" data-href="/real-note">Title real-note</a></dd>',
   }));
 
   it('a resolved span with a doctype adds the doctype class', testSpan({
     opts: { resolveDocType: (): string => 'Book Note' },
     html: '<span class="attr string">[[real-note]]</span>',
-    expd: '<a class="attr wiki doctype__book-note" href="/real-note" data-href="/real-note">Title real-note</a>',
+    expd:
+      '<a class="attr wiki doctype__book-note" href="/real-note" data-href="/real-note">Title real-note</a>',
   }));
 
   it('a resolved span takes the baseUrl', testSpan({
@@ -55,8 +58,12 @@ describe('unit; wikiattrs; caml wiki string span upgrade', () => {
   }));
 
   it('custom css names ride the upgraded anchors', testSpan({
-    opts: { cssNames: { attr: 'my-attr', wiki: 'my-wiki', invalid: 'my-invalid', doctype: 'dt-' }, resolveDocType: (): string => 'note' },
-    html: '<span class="my-attr string">[[real-note]]</span><span class="my-attr string">[[zombie-x]]</span>',
+    opts: {
+      cssNames: { attr: 'my-attr', wiki: 'my-wiki', invalid: 'my-invalid', doctype: 'dt-' },
+      resolveDocType: (): string => 'note',
+    },
+    html:
+      '<span class="my-attr string">[[real-note]]</span><span class="my-attr string">[[zombie-x]]</span>',
     expd: '<a class="my-attr my-wiki dt-note" href="/real-note" data-href="/real-note">'
         +   'Title real-note'
         + '</a>'

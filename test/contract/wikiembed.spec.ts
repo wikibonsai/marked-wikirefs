@@ -6,7 +6,10 @@ describe('contract; wikiembed', () => {
   context('success', () => {
 
     it('a note embed renders an article with the resolved content', testContract({
-      opts: { resolveEmbedContent: async (fname: string): Promise<string> => '<p>body of ' + fname + '</p>\n' },
+      opts: {
+        resolveEmbedContent: async (fname: string): Promise<string> =>
+          '<p>body of ' + fname + '</p>\n',
+      },
       mkdn: '![[my-note]]\n',
       html: '<article class="embed-wrapper">\n'
           +   '<div class="embed-title">\n'
@@ -25,24 +28,27 @@ describe('contract; wikiembed', () => {
           + '</article>\n',
     }));
 
-    it('a note embed with a header passes the header to the resolver and the fragment to the href', testContract({
-      mkdn: '![[my-note#Some Header]]\n',
-      html: '<article class="embed-wrapper">\n'
-          +   '<div class="embed-title">\n'
-          +     '<a class="wiki embed" href="/my-note#some-header" data-href="/my-note#some-header">\n'
-          +       'my note\n'
-          +     '</a>\n'
-          +   '</div>\n'
-          +   '<div class="embed-link">\n'
-          +     '<a class="embed-link-icon" href="/my-note#some-header" data-href="/my-note#some-header">\n'
-          +       '<i class="link-icon"></i>\n'
-          +     '</a>\n'
-          +   '</div>\n'
-          +   '<div class="embed-content">\n'
-          +     'my-note content at Some Header\n'
-          +   '</div>\n'
-          + '</article>\n',
-    }));
+    it(
+      'a note embed with a header passes the header to the resolver and the fragment to the href',
+      testContract({
+        mkdn: '![[my-note#Some Header]]\n',
+        html: '<article class="embed-wrapper">\n'
+            +   '<div class="embed-title">\n'
+            +     '<a class="wiki embed" href="/my-note#some-header" data-href="/my-note#some-header">\n'
+            +       'my note\n'
+            +     '</a>\n'
+            +   '</div>\n'
+            +   '<div class="embed-link">\n'
+            +     '<a class="embed-link-icon" href="/my-note#some-header" data-href="/my-note#some-header">\n'
+            +       '<i class="link-icon"></i>\n'
+            +     '</a>\n'
+            +   '</div>\n'
+            +   '<div class="embed-content">\n'
+            +     'my-note content at Some Header\n'
+            +   '</div>\n'
+            + '</article>\n',
+      }),
+    );
 
     it('text around an embed splits into paragraphs beside the article', testContract({
       mkdn: 'before ![[my-note]] after\n',
@@ -108,7 +114,10 @@ describe('contract; wikiembed', () => {
   context('error', () => {
 
     it('a rejecting content resolver rejects the parse, naming the embed', testContractRejects({
-      opts: { resolveEmbedContent: (): Promise<string | undefined> => Promise.reject(new Error('unreadable')) },
+      opts: {
+        resolveEmbedContent: (): Promise<string | undefined> =>
+          Promise.reject(new Error('unreadable')),
+      },
       mkdn: '![[my-note]]\n',
       message: /^Error: resolveEmbedContent failed for !\[\[my-note\]\]: unreadable$/m,
     }));
@@ -197,7 +206,8 @@ describe('contract; wikiembed', () => {
           + '</h1>\n',
     }));
 
-    // bug: one Marked instance parsing '![[a]]\n' and '![[b]]\n' at once, the resolver answering 'a' last.
+    // bug: one Marked instance parsing '![[a]]\n' and '![[b]]\n' at once,
+    // the resolver answering 'a' last.
     // expected: the second article's content is 'content b'.
     // actual: its content div keeps the placeholder 'Loading content for 'b'...'.
     // the placeholder map is shared per instance, and the first parse's postprocess drains it.
@@ -205,7 +215,9 @@ describe('contract; wikiembed', () => {
       opts: {
         resolveEmbedContent: async (fname: string): Promise<string> => {
           const delayMs: number = (fname === 'a') ? 30 : 1;
-          await new Promise((resolve: (value: unknown) => void): unknown => setTimeout(resolve, delayMs));
+          await new Promise(
+            (resolve: (value: unknown) => void): unknown => setTimeout(resolve, delayMs),
+          );
           return 'content ' + fname;
         },
       },

@@ -19,8 +19,14 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
 
   // one embed's block html (note: <article>; media: <figure>). block content cannot sit in a <p>,
   // so the paragraph renderer below hoists it out of its paragraph.
-  function renderEmbedBlock(filename: string, hText: string | undefined, label: string | undefined): string {
-    let htmlHref: string | undefined = opts.resolveHtmlHref ? opts.resolveHtmlHref(filename) : '/' + filename;
+  function renderEmbedBlock(
+    filename: string,
+    hText: string | undefined,
+    label: string | undefined,
+  ): string {
+    let htmlHref: string | undefined = opts.resolveHtmlHref
+                                     ? opts.resolveHtmlHref(filename)
+                                     : '/' + filename;
     if (htmlHref && hText) { htmlHref = htmlHref + '#' + twine.slugify(hText); }
     const htmlText: string = (opts.resolveHtmlText && opts.resolveHtmlText(filename)) || filename;
     const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(filename) : '';
@@ -39,18 +45,21 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
       let media: string;
       if (mediaExt === twine.PDF_EXT) {
         const data: string = url;
-        media = `<object class="${cssNames.embedPDF || 'embed-pdf'}" data="${data}" type="application/pdf">\n`
-              +   `<a href="${data}">`
-              +     filenameSlug
-              +   '</a>\n'
+        media = `<object class="${cssNames.embedPDF || 'embed-pdf'}"`
+              +   ` data="${data}" type="application/pdf">\n`
+              +     `<a href="${data}">`
+              +       filenameSlug
+              +     '</a>\n'
               + '</object>';
       } else if (twine.AUDIO_EXTS.has(mediaExt)) {
-        media = `<audio class="${cssNames.embedAudio || 'embed-audio'}" controls type="audio/${mime}"${src}>`
+        media = `<audio class="${cssNames.embedAudio || 'embed-audio'}"`
+              +   ` controls type="audio/${mime}"${src}>`
               + '</audio>';
       } else if (twine.IMAGE_EXTS.has(mediaExt)) {
         media = `<img class="${cssNames.embedImage || 'embed-image'}"${src} alt="${filenameSlug}">`;
       } else if (twine.VIDEO_EXTS.has(mediaExt)) {
-        media = `<video class="${cssNames.embedVideo || 'embed-video'}" controls type="video/${mime}"${src}>`
+        media = `<video class="${cssNames.embedVideo || 'embed-video'}"`
+              +   ` controls type="video/${mime}"${src}>`
               + '</video>';
       } else {
         media = 'media error';
@@ -60,9 +69,10 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
                             +   twine.escapeHTML(label)
                             + '</figcaption>\n'
                             : '';
-      return `<figure class="${cssNames.embedMedia || 'embed-media'}" src="${filenameSlug}" alt="${filenameSlug}">\n`
-           +   media + '\n'
-           +   caption
+      return `<figure class="${cssNames.embedMedia || 'embed-media'}"`
+           +   ` src="${filenameSlug}" alt="${filenameSlug}">\n`
+           +     media + '\n'
+           +     caption
            + '</figure>\n';
     }
 
@@ -81,7 +91,10 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
             +   text + '\n'
             + '</a>\n';
     } else {
-      html += `<a class="${cssNames.wiki || 'wiki'} ${cssNames.embed || 'embed'} ${cssNames.invalid || 'invalid'}">\n`
+      const css: string = `${cssNames.wiki || 'wiki'} `
+                        + `${cssNames.embed || 'embed'} `
+                        + `${cssNames.invalid || 'invalid'}`;
+      html += `<a class="${css}">\n`
             +   text + '\n'
             + '</a>\n';
     }
@@ -89,9 +102,12 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
     // link
     html += `<div class="${cssNames.embedLink || 'embed-link'}">\n`;
     if (htmlHref) {
-      html += `<a class="${cssNames.embedLinkIcon || 'embed-link-icon'}" href="${url}" data-href="${url}">\n`;
+      html += `<a class="${cssNames.embedLinkIcon || 'embed-link-icon'}"`
+            +   ` href="${url}" data-href="${url}">\n`;
     } else {
-      html += `<a class="${cssNames.embedLinkIcon || 'embed-link-icon'} ${cssNames.invalid || 'invalid'}">\n`;
+      const css: string = `${cssNames.embedLinkIcon || 'embed-link-icon'} `
+                        + `${cssNames.invalid || 'invalid'}`;
+      html += `<a class="${css}">\n`;
     }
     html += `<i class="${cssNames.linkIcon || 'link-icon'}">`
           + '</i>\n'
@@ -99,7 +115,8 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
           + '</div>\n';
     // content (filled in postprocess)
     html += `<div class="${cssNames.embedContent || 'embed-content'}">\n`;
-    // no trailing \n after the placeholder: postprocess fills it with content ending in exactly one \n
+    // no trailing \n after the placeholder:
+    // postprocess fills it with content ending in exactly one \n
     html += `<div id="${placeholderId}" class="embed-placeholder"`
           +   ` data-filename="${twine.escapeHTML(filename)}"`
           +   (hText !== undefined ? ` data-header="${twine.escapeHTML(hText)}"` : '') + '>'
@@ -113,8 +130,10 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
 
   return {
     async: true,
-    // a single inline extension detects every embed; the paragraph renderer hoists it to block level.
-    // (safe inside code spans: the codespan tokenizer consumes `![[x]]` first; this matches only at index 0)
+    // a single inline extension detects every embed;
+    // the paragraph renderer hoists it to block level.
+    // (safe inside code spans: the codespan tokenizer consumes `![[x]]` first;
+    // this matches only at index 0)
     extensions: [
       {
         name: WIKI.EMBED,
@@ -185,8 +204,12 @@ export function wikiembeds(opts: any = {}): MarkedExtension {
         let processedHtml: string = html;
         embedPlaceholders.clear();
         for (const [placeholderId, { filename, hText }] of placeholdersToProcess.entries()) {
-          const placeholderRegex: RegExp = new RegExp(`<div id="${placeholderId}" class="embed-placeholder"[^>]*>[^<]*</div>`, 'g');
-          const errorString: string = (opts.embeds?.errorContent || 'Error: Content not found for ') + '\'' + filename + '\'';
+          const placeholderRegex: RegExp = new RegExp(
+            `<div id="${placeholderId}" class="embed-placeholder"[^>]*>[^<]*</div>`,
+            'g',
+          );
+          const errorString: string = (opts.embeds?.errorContent || 'Error: Content not found for ')
+                                    + '\'' + filename + '\'';
           if (!placeholderRegex.test(processedHtml)) {
             continue;
           }

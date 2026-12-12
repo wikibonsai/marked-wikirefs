@@ -50,14 +50,21 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
       for (const filename of attributeCollection[attrType]) {
         const htmlHref: string | undefined = opts.resolveHtmlHref(filename);
         const htmlText: string | undefined = opts.resolveHtmlText(filename) || filename;
-        const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(filename) : '';
+        const doctype: string | undefined = opts.resolveDocType
+                                          ? opts.resolveDocType(filename)
+                                          : '';
         // invalid
         if (htmlHref === undefined) {
           const wikitext: string = filename || 'error';
-          const css: string = `${cssNames.attr || 'attr'} ${cssNames.wiki || 'wiki'} ${cssNames.invalid || 'invalid'}`;
+          const css: string = `${cssNames.attr || 'attr'} `
+                            + `${cssNames.wiki || 'wiki'} `
+                            + `${cssNames.invalid || 'invalid'}`;
+          const bracketed: string = wikirefs.CONST.MARKER.OPEN
+                                  + wikitext
+                                  + wikirefs.CONST.MARKER.CLOSE;
           attrboxHtml += '<dd>'
                        +   `<a class="${css}">`
-                       +     twine.escapeHTML(wikirefs.CONST.MARKER.OPEN + wikitext + wikirefs.CONST.MARKER.CLOSE)
+                       +     twine.escapeHTML(bracketed)
                        +   '</a>'
                        + '</dd>\n';
 
@@ -213,8 +220,10 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
       },
 
       postprocess(html: string): string {
-        // a co-registered marked-caml renders wiki attr values as <span class="attr string">[[target]]</span>:
-        // upgrade each to a resolved or an invalid anchor. no reftype__ on it: the key rides caml's dt.
+        // a co-registered marked-caml renders wiki attr values as
+        // <span class="attr string">[[target]]</span>:
+        // upgrade each to a resolved or an invalid anchor.
+        // no reftype__ on it: the key rides caml's dt.
         const attr: string = opts.cssNames?.attr || 'attr';
         const wiki: string = opts.cssNames?.wiki || 'wiki';
         html = html.replace(
@@ -231,7 +240,9 @@ export function wikiattrs(opts: WikiRefsOptions): MarkedExtension {
             // fallback is already escaped text from marked-caml's span
             const resolved: string | undefined = opts.resolveHtmlText(target);
             const text: string = resolved ? twine.escapeHTML(resolved) : target;
-            const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(target) : '';
+            const doctype: string | undefined = opts.resolveDocType
+                                              ? opts.resolveDocType(target)
+                                              : '';
             let css: string = `${attr} ${wiki}`;
             if (doctype) {
               css += ` ${opts.cssNames?.doctype || 'doctype__'}${twine.slugify(doctype)}`;

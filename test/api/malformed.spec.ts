@@ -5,9 +5,10 @@ import { buildMd } from './setup';
 
 
 // malformed-input (failure-tier) suite: on malformed wikiref syntax the render path never throws,
-// never hangs, and always returns a string. where a no-match passthrough exists, the raw source text
-// (or its recognizable core) is also asserted to survive into the output. html escaping is not
-// asserted here. mocha's default timeout is the hang guard for the absurdly-long-input case.
+// never hangs, and always returns a string.
+// where a no-match passthrough exists, the raw source text (or its recognizable core) is also
+// asserted to survive into the output. html escaping is not asserted here.
+// mocha's default timeout is the hang guard for the absurdly-long-input case.
 
 interface MalformedCase {
   mkdn: string;
@@ -66,7 +67,8 @@ describe('marked-wikirefs: malformed', () => {
     survives: [':attrtype::[['],
   }));
 
-  // html-significant chars in the target or label: only no-crash and core-text survival are asserted.
+  // html-significant chars in the target or label:
+  // only no-crash and core-text survival are asserted.
   it('target; html-significant chars; no crash; the text inside survives', testMalformed({
     mkdn: '[[<script>alert(1)</script>]]\n',
     survives: ['alert(1)'],

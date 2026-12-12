@@ -60,25 +60,29 @@ describe('config; construct toggling', () => {
     it('wikiattr; prefixed', testRender({
       opts: wikilinkOnly,
       mkdn: ':attrtype::[[fname-a]]\n',
-      html: '<p><a class="wiki link type reftype__attrtype" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a></p>\n',
+      html:
+        '<p><a class="wiki link type reftype__attrtype" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a></p>\n',
     }));
 
     it('wikilink; typed', testRender({
       opts: wikilinkOnly,
       mkdn: ':linktype::[[fname-a]].',
-      html: '<p><a class="wiki link type reftype__linktype" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a>.</p>\n',
+      html:
+        '<p><a class="wiki link type reftype__linktype" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a>.</p>\n',
     }));
 
     it('wikilink; untyped', testRender({
       opts: wikilinkOnly,
       mkdn: '[[fname-a]].',
-      html: '<p><a class="wiki link" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a>.</p>\n',
+      html:
+        '<p><a class="wiki link" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a>.</p>\n',
     }));
 
     it('wikiembed; mkdn', testRender({
       opts: wikilinkOnly,
       mkdn: '![[fname-a]].',
-      html: '<p>!<a class="wiki link" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a>.</p>\n',
+      html:
+        '<p>!<a class="wiki link" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a>.</p>\n',
     }));
 
   });

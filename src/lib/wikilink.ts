@@ -14,7 +14,8 @@ export function wikilinks(opts: any = {}): MarkedExtension {
         name: WIKI.LINK,
         level: 'inline',
         start(src: string): number {
-          const match: RegExpExecArray | null = new RegExp(wikirefs.RGX.WIKI.LINK.source, 'gm').exec(src);
+          const match: RegExpExecArray | null =
+            new RegExp(wikirefs.RGX.WIKI.LINK.source, 'gm').exec(src);
           return match ? 0 : -1;
         },
         tokenizer(src: string): Tokens.Generic | undefined {
@@ -41,16 +42,25 @@ export function wikilinks(opts: any = {}): MarkedExtension {
           const label: string | null = token.label;
           // opts (resolve using filename only; append #header fragment when present)
           const cssNames: any = opts.cssNames || {};
-          let htmlHref: string | undefined = opts.resolveHtmlHref ? opts.resolveHtmlHref(filename) : '/' + filename;
+          let htmlHref: string | undefined = opts.resolveHtmlHref
+                                           ? opts.resolveHtmlHref(filename)
+                                           : '/' + filename;
           if (htmlHref && header && header.length > 0) {
             const headerSlug: string = twine.slugify(header);
             htmlHref = htmlHref + '#' + headerSlug;
           }
-          const htmlText: string | undefined = opts.resolveHtmlText ? opts.resolveHtmlText(filename) : filename;
-          const doctype: string | undefined = opts.resolveDocType ? opts.resolveDocType(filename) : '';
+          const htmlText: string | undefined = opts.resolveHtmlText
+                                             ? opts.resolveHtmlText(filename)
+                                             : filename;
+          const doctype: string | undefined = opts.resolveDocType
+                                            ? opts.resolveDocType(filename)
+                                            : '';
           // invalid
           if (!htmlHref) {
-            return `<a class="${cssNames.wiki || 'wiki'} ${cssNames.link || 'link'} ${cssNames.invalid || 'invalid'}">`
+            const css: string = `${cssNames.wiki || 'wiki'} `
+                              + `${cssNames.link || 'link'} `
+                              + `${cssNames.invalid || 'invalid'}`;
+            return `<a class="${css}">`
                  +   twine.escapeHTML(raw)
                  + '</a>';
           // valid
@@ -78,8 +88,10 @@ export function wikilinks(opts: any = {}): MarkedExtension {
                 break;
               }
             }
-            // valid file, invalid header: two anchors. the file anchor drops the fragment and carries the
-            // label; the invalid header anchor carries the full file#fragment href (the consumer's creation trigger)
+            // valid file, invalid header: two anchors.
+            // the file anchor drops the fragment and carries the label;
+            // the invalid header anchor carries the full file#fragment href
+            // (the consumer's creation trigger)
             let invalidHeader: boolean = false;
             if (header && header.length > 0
               && opts.resolveMkdnHeader && (opts.resolveMkdnHeader(filename, header) === false)) {
@@ -95,7 +107,9 @@ export function wikilinks(opts: any = {}): MarkedExtension {
                              +   twine.escapeHTML(displayText)
                              + '</a>';
             if (invalidHeader) {
-              const headerCss: string = `${cssNames.wiki || 'wiki'} ${cssNames.header || 'header'} ${cssNames.invalid || 'invalid'}`;
+              const headerCss: string = `${cssNames.wiki || 'wiki'} `
+                                      + `${cssNames.header || 'header'} `
+                                      + `${cssNames.invalid || 'invalid'}`;
               html += `<a class="${headerCss}" href="${fullUrl}" data-href="${fullUrl}">`
                     +   '#' + twine.escapeHTML(header as string)
                     + '</a>';

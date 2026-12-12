@@ -22,7 +22,8 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
       fname = fname.replace(extname, '');
       return '/' + twine.slugify(fname) + extname;
     },
-    resolveEmbedContent: (fname: string, hText?: string | undefined) => Promise.resolve(hText ? fname + ' content at ' + hText : fname + ' content'),
+    resolveEmbedContent: (fname: string, hText?: string | undefined) =>
+      Promise.resolve(hText ? fname + ' content at ' + hText : fname + ' content'),
     baseUrl: '',
     cssNames: {
       // wiki
@@ -66,7 +67,8 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
       errorContent: 'Error: Content not found for ',
     },
   };
-  // defu: user opts win, defaults fill the gaps (non-mutating; __proto__ and constructor keys are dropped)
+  // defu: user opts win, defaults fill the gaps
+  // (non-mutating; __proto__ and constructor keys are dropped)
   const fullOpts: WikiRefsOptions = defu(opts, defaults) as WikiRefsOptions;
   // merge extensions
   const extension: MarkedExtension = {
@@ -117,7 +119,8 @@ export default function wikirefsExtension(opts: Partial<WikiRefsOptions> = {}): 
   }
   // the renderer seam conforms marked's output to the CommonMark passthrough wikirefs-spec pins
   type ParagraphRenderer = (this: unknown, token: unknown) => string | false;
-  const embedParagraph: ParagraphRenderer | undefined = extension.renderer?.paragraph as ParagraphRenderer | undefined;
+  const embedParagraph: ParagraphRenderer | undefined =
+    extension.renderer?.paragraph as ParagraphRenderer | undefined;
   extension.renderer = {
     ...(extension.renderer || {}),
     // raw html passes through escaped as text

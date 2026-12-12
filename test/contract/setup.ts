@@ -47,7 +47,9 @@ export const testInstance = (params: InstanceCase) => async (): Promise<void> =>
   marked.use(wikirefsExtension(params.opts));
   const actlHtml: string[] = [];
   if (params.concurrent) {
-    const parses: Promise<string>[] = params.mkdn.map((mkdn: string): Promise<string> => marked.parse(mkdn) as Promise<string>);
+    const parses: Promise<string>[] = params.mkdn.map(
+      (mkdn: string): Promise<string> => marked.parse(mkdn) as Promise<string>,
+    );
     actlHtml.push(...await Promise.all(parses));
   } else {
     for (const mkdn of params.mkdn) {

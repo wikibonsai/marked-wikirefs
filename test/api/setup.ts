@@ -30,7 +30,7 @@ export function buildMd(
   ctxOpts?: { docTypes?: boolean },
 ): MdFn {
   let cycleStack: string[] = [];
-  // eslint-disable-next-line prefer-const -- the embed resolver closure below forward-references `md`
+  // eslint-disable-next-line prefer-const -- the embed resolver below forward-references `md`
   let md: MdFn;
   // doctype resolution is opt-in (wikiDocTypeCases) — the main suites run without it
   const { resolveDocType, ...sharedBase } = makeMockOptsForRenderOnly();
@@ -55,7 +55,9 @@ export function buildMd(
       }
       cycleStack.push(filename);
       // get content
-      const fakeFile: TestFileData | undefined = fileDataMap.find((fileData: TestFileData) => fileData.filename === filename);
+      const fakeFile: TestFileData | undefined = fileDataMap.find(
+        (fileData: TestFileData) => fileData.filename === filename,
+      );
       let mkdnContent: string | undefined = fakeFile ? fakeFile.content : undefined;
       // section extraction via header
       if (mkdnContent && hText && hText.trim().length > 0) {
@@ -64,7 +66,8 @@ export function buildMd(
           mkdnContent = section;
         } else {
           cycleStack = [];
-          return (mockOpts.embeds?.errorContent || 'Error: Content not found for ') + '\'' + filename + '\'';
+          return (mockOpts.embeds?.errorContent || 'Error: Content not found for ')
+               + '\'' + filename + '\'';
         }
       }
       let htmlContent: string | undefined;

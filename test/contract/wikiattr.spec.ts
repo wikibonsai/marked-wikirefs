@@ -50,18 +50,21 @@ describe('contract; wikiattr', () => {
 
   context('error', () => {
 
-    it('an unresolved wikiattr value renders an invalid item that keeps its brackets', testContract({
-      opts: { resolveHtmlHref: (): string | undefined => undefined },
-      mkdn: ':attrtype::[[my-note]]\n',
-      html: '<aside class="attrbox">\n'
-          +   '<dl>\n'
-          +     '<div class="attr-item">\n'
-          +       '<dt class="reftype__attrtype">attrtype</dt>\n'
-          +       '<dd><a class="attr wiki invalid">[[my-note]]</a></dd>\n'
-          +     '</div>\n'
-          +   '</dl>\n'
-          + '</aside>\n',
-    }));
+    it(
+      'an unresolved wikiattr value renders an invalid item that keeps its brackets',
+      testContract({
+        opts: { resolveHtmlHref: (): string | undefined => undefined },
+        mkdn: ':attrtype::[[my-note]]\n',
+        html: '<aside class="attrbox">\n'
+            +   '<dl>\n'
+            +     '<div class="attr-item">\n'
+            +       '<dt class="reftype__attrtype">attrtype</dt>\n'
+            +       '<dd><a class="attr wiki invalid">[[my-note]]</a></dd>\n'
+            +     '</div>\n'
+            +   '</dl>\n'
+            + '</aside>\n',
+      }),
+    );
 
   });
 

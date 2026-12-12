@@ -9,13 +9,19 @@ describe('config; resolvers', () => {
   context('resolver functions', () => {
 
     it('resolveHtmlHref; valid', testRender({
-      opts: { resolveHtmlHref: (f: string): string | undefined => f.startsWith('zombie') ? undefined : '/' + f },
+      opts: {
+        resolveHtmlHref: (f: string): string | undefined =>
+          f.startsWith('zombie') ? undefined : '/' + f,
+      },
       mkdn: '[[real-note]]\n',
       html: '<p><a class="wiki link" href="/real-note" data-href="/real-note">real-note</a></p>\n',
     }));
 
     it('resolveHtmlHref; zombie', testRender({
-      opts: { resolveHtmlHref: (f: string): string | undefined => f.startsWith('zombie') ? undefined : '/' + f },
+      opts: {
+        resolveHtmlHref: (f: string): string | undefined =>
+          f.startsWith('zombie') ? undefined : '/' + f,
+      },
       mkdn: '[[zombie-x]]\n',
       html: '<p><a class="wiki link invalid">[[zombie-x]]</a></p>\n',
     }));
@@ -23,11 +29,15 @@ describe('config; resolvers', () => {
     it('resolveHtmlText', testRender({
       opts: { resolveHtmlText: (f: string): string => f.startsWith('zombie') ? f : 'Title ' + f },
       mkdn: '[[fname-a]]\n',
-      html: '<p><a class="wiki link" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">Title fname-a</a></p>\n',
+      html:
+        '<p><a class="wiki link" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">Title fname-a</a></p>\n',
     }));
 
     it('resolveDocType', testRender({
-      opts: { resolveDocType: (f: string): string | undefined => f.startsWith('zombie') ? undefined : 'note' },
+      opts: {
+        resolveDocType: (f: string): string | undefined =>
+          f.startsWith('zombie') ? undefined : 'note',
+      },
       mkdn: ':attrtype::[[fname-a]]\n',
       html: '<aside class="attrbox">\n'
           +   '<dl>\n'
@@ -53,7 +63,10 @@ describe('config; resolvers', () => {
     }));
 
     it('resolveEmbedContent', testRender({
-      opts: { resolveEmbedContent: async (f: string): Promise<string | undefined> => 'Embed content for ' + f },
+      opts: {
+        resolveEmbedContent: async (f: string): Promise<string | undefined> =>
+          'Embed content for ' + f,
+      },
       mkdn: '![[fname-a]]\n',
       html: '<article class="embed-wrapper">\n'
           +   '<div class="embed-title">\n'

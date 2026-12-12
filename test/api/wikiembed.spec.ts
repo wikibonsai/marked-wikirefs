@@ -6,7 +6,10 @@ describe('wikiembed; content and fallbacks', () => {
   context('content resolver', () => {
 
     it('a rejecting content resolver rejects the parse, naming the embed', testRenderRejects({
-      opts: { resolveEmbedContent: (): Promise<string | undefined> => Promise.reject(new Error('unreadable')) },
+      opts: {
+        resolveEmbedContent: (): Promise<string | undefined> =>
+          Promise.reject(new Error('unreadable')),
+      },
       mkdn: '![[fname-a]]\n',
       message: /^resolveEmbedContent failed for !\[\[fname-a\]\]: unreadable$/m,
       cause: 'unreadable',
@@ -29,7 +32,10 @@ describe('wikiembed; content and fallbacks', () => {
     }));
 
     it('trailing newlines in the resolved content collapse to one', testRender({
-      opts: { resolveEmbedContent: async (): Promise<string | undefined> => '<p>body</p>' + '\n'.repeat(3) },
+      opts: {
+        resolveEmbedContent: async (): Promise<string | undefined> =>
+          '<p>body</p>' + '\n'.repeat(3),
+      },
       mkdn: '![[fname-a]]\n',
       html: '<article class="embed-wrapper">\n'
           +   '<div class="embed-title">\n'

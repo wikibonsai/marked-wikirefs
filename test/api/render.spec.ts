@@ -28,7 +28,9 @@ describe('marked-wikirefs: render', () => {
         const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
         it(desc, async () => {
           const md: MdFn = getMd();
-          const expdHTML: string = (overrides && (test.descr in overrides)) ? overrides[test.descr] : test.html;
+          const expdHTML: string = (overrides && (test.descr in overrides))
+                                 ? overrides[test.descr]
+                                 : test.html;
           const actlHTML: string = await md(test.mkdn);
           assert.strictEqual(actlHTML, expdHTML);
         });

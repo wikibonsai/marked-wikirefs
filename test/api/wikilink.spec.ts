@@ -19,7 +19,8 @@ describe('wikilink; options', () => {
   it('a header that resolves renders one anchor with the fragment', testRender({
     opts: { resolveMkdnHeader: (): boolean => true },
     mkdn: '[[fname-a#found]]\n',
-    html: '<p><a class="wiki link" href="/tests/fixtures/fname-a#found" data-href="/tests/fixtures/fname-a#found">title a</a></p>\n',
+    html:
+      '<p><a class="wiki link" href="/tests/fixtures/fname-a#found" data-href="/tests/fixtures/fname-a#found">title a</a></p>\n',
   }));
 
   it('baseUrl prefixes the invalid header anchor href', testRender({

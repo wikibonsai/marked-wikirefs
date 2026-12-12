@@ -12,12 +12,14 @@ describe('contract; wikilink', () => {
 
     it('a typed wikilink mid-line adds the type and reftype classes', testContract({
       mkdn: 'see :linktype::[[my-note]].\n',
-      html: '<p>see <a class="wiki link type reftype__linktype" href="/my-note" data-href="/my-note">my note</a>.</p>\n',
+      html:
+        '<p>see <a class="wiki link type reftype__linktype" href="/my-note" data-href="/my-note">my note</a>.</p>\n',
     }));
 
     it('a header adds a slugged fragment to the href', testContract({
       mkdn: '[[my-note#Some Header]]\n',
-      html: '<p><a class="wiki link" href="/my-note#some-header" data-href="/my-note#some-header">my note</a></p>\n',
+      html:
+        '<p><a class="wiki link" href="/my-note#some-header" data-href="/my-note#some-header">my note</a></p>\n',
     }));
 
     it('a label replaces the display text', testContract({
@@ -37,7 +39,8 @@ describe('contract; wikilink', () => {
         resolveHtmlText: (fname: string): string => fname.toUpperCase(),
       },
       mkdn: '[[my-note]]\n',
-      html: '<p><a class="wiki link" href="/notes/my-note.html" data-href="/notes/my-note.html">MY-NOTE</a></p>\n',
+      html:
+        '<p><a class="wiki link" href="/notes/my-note.html" data-href="/notes/my-note.html">MY-NOTE</a></p>\n',
     }));
 
   });
@@ -50,18 +53,21 @@ describe('contract; wikilink', () => {
       html: '<p><a class="wiki link invalid">[[my-note]]</a></p>\n',
     }));
 
-    it('a resolved file with an unresolved header renders a second invalid header anchor', testContract({
-      opts: { resolveMkdnHeader: (): boolean => false },
-      mkdn: '[[my-note#Missing]]\n',
-      html: '<p>'
-          +   '<a class="wiki link" href="/my-note" data-href="/my-note">'
-          +     'my note'
-          +   '</a>'
-          +   '<a class="wiki header invalid" href="/my-note#missing" data-href="/my-note#missing">'
-          +     '#Missing'
-          +   '</a>'
-          + '</p>\n',
-    }));
+    it(
+      'a resolved file with an unresolved header renders a second invalid header anchor',
+      testContract({
+        opts: { resolveMkdnHeader: (): boolean => false },
+        mkdn: '[[my-note#Missing]]\n',
+        html: '<p>'
+            +   '<a class="wiki link" href="/my-note" data-href="/my-note">'
+            +     'my note'
+            +   '</a>'
+            +   '<a class="wiki header invalid" href="/my-note#missing" data-href="/my-note#missing">'
+            +     '#Missing'
+            +   '</a>'
+            + '</p>\n',
+      }),
+    );
 
   });
 
@@ -69,13 +75,15 @@ describe('contract; wikilink', () => {
 
     it('a label with html-significant characters is escaped', testContract({
       mkdn: '[[my-note|a & <b>]]\n',
-      html: '<p><a class="wiki link" href="/my-note" data-href="/my-note">a &amp; &lt;b&gt;</a></p>\n',
+      html:
+        '<p><a class="wiki link" href="/my-note" data-href="/my-note">a &amp; &lt;b&gt;</a></p>\n',
     }));
 
     it('a resolved text with html-significant characters is escaped', testContract({
       opts: { resolveHtmlText: (): string => 'Q&A <x>' },
       mkdn: '[[my-note]]\n',
-      html: '<p><a class="wiki link" href="/my-note" data-href="/my-note">Q&amp;A &lt;x&gt;</a></p>\n',
+      html:
+        '<p><a class="wiki link" href="/my-note" data-href="/my-note">Q&amp;A &lt;x&gt;</a></p>\n',
     }));
 
     it('a wikilink inside a code span stays code', testContract({

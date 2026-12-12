@@ -31,7 +31,8 @@ describe('unit; construct extensions with no options', () => {
   it('wikilinks slugs a header into the fragment', testFallback({
     ext: wikilinks(),
     mkdn: '[[my-note#Some Header]]\n',
-    html: '<p><a class="wiki link" href="/my-note#some-header" data-href="/my-note#some-header">my-note</a></p>\n',
+    html:
+      '<p><a class="wiki link" href="/my-note#some-header" data-href="/my-note#some-header">my-note</a></p>\n',
   }));
 
   it('wikiembeds embeds media from the filename as src', testFallback({
