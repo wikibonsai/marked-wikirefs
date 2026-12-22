@@ -70,6 +70,8 @@ Wikilinks and wikiembeds support an optional **header** (fragment) so you can li
 
 The extension builds one marked extension per construct and merges them into a single `MarkedExtension` with chained preprocess and postprocess hooks. The option resolvers answer where a file lives and what to call it; the metadata hooks report each wikiref found. Wikiref syntax comes from [wikirefs](https://github.com/wikibonsai/wikirefs), slugs and escaping from [twine-utils](https://github.com/wikibonsai/twine-utils).
 
+Raw html is text: the extension turns off marked's block `html` and inline `tag` tokenizers, so a tag line falls through to a paragraph and a tag's characters to text. Wikirefs beside or inside the tags parse as in any paragraph, and the text renderer escapes the tags.
+
 ```mermaid
 %% wb:diagram system
 %% wb:unbound consumers
@@ -82,7 +84,7 @@ flowchart TB
         wikiembed["<b>wikiembed</b><br/>inline tokenizer, paragraph hoist, and async postprocess content fill<br/>owns: the per-render embed placeholders<hr/><i>src/lib/wikiembed.ts</i>"]
     end
 
-    extension["<b>extension</b><br/>merges the rules the options enable and chains their hooks<br/>owns: the option defaults and the html, text, and paragraph renderer seam<hr/><i>src/index.ts, src/lib/types.ts, src/lib/const.ts</i>"]
+    extension["<b>extension</b><br/>merges the rules the options enable and chains their hooks<br/>owns: the option defaults, the html and tag tokenizer seam, and the html, text, and paragraph renderer seam<hr/><i>src/index.ts, src/lib/types.ts, src/lib/const.ts</i>"]
 
     consumers["<b>consumers</b><br/>own the marked instance"]
 

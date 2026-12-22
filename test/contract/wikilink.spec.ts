@@ -93,7 +93,7 @@ describe('contract; wikilink', () => {
 
     it('raw html in the document passes through escaped as text', testContract({
       mkdn: '<div>hi</div>\n',
-      html: '&lt;div&gt;hi&lt;/div&gt;\n',
+      html: '<p>&lt;div&gt;hi&lt;/div&gt;</p>\n',
     }));
 
     it('links.enable false leaves wikilink syntax as text', testContract({

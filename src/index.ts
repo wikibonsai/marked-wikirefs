@@ -143,6 +143,13 @@ export default function wikirefsExtension(opts: WikiRefsOptionOverrides = {}): M
       return html.replace(/[ \t]+<\/p>\n$/, '</p>\n');
     },
   };
+  // raw html is text: no html or tag token forms, so a tag line falls through to a paragraph and
+  // a tag's characters to text, where the refs parse and the text renderer escapes the tags
+  // (an override returning undefined skips marked's tokenizer; false would fall back to it)
+  extension.tokenizer = {
+    html(): undefined { return undefined; },
+    tag(): undefined { return undefined; },
+  };
   extension.hooks = {
     async preprocess(markdown: string): Promise<string> {
       let result: string = markdown;
