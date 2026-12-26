@@ -1,8 +1,8 @@
 {
   "name": "@wikibonsai/marked-wikirefs",
-  "version": "0.0.8",
+  "version": "0.1.0",
   "description": "marked extension to add wikirefs (including [[wikilinks]])",
-  "license": "GPL-3.0",
+  "license": "MIT",
   "author": {
     "name": "manunamz",
     "email": "manunamz@pm.me"
@@ -37,8 +37,8 @@
     "@wikibonsai/kernel-contract": "portal:../../base/kernel-contract"
   },
   "dependencies": {
-    "@wikibonsai/twine-utils": "^0.0.0",
-    "@wikibonsai/wikirefs": "^0.0.14",
+    "@wikibonsai/twine-utils": "^0.1.0",
+    "@wikibonsai/wikirefs": "^0.1.0",
     "defu": "^6.1.7"
   },
   "peerDependencies": {
