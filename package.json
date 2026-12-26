@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/wikibonsai/markded-wikirefs.git"
+    "url": "https://github.com/wikibonsai/marked-wikirefs.git"
   },
   "files": [
     "dist/**/*"
